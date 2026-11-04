@@ -1,0 +1,12 @@
+﻿Session ID,Participant alias,Device or viewport,Task ID,Role,Task,Completion evidence,Result (I/H/S/B),Elapsed minutes,First hesitation or exact quote,Hint or blocker,Follow-up fix
+,,,A1,Admin,Publish Moon Lab,Course is published,,,,,
+,,,A2,Admin,Enrol Sam Park,Sam is enrolled in Moon Lab,,,,,
+,,,A3,Admin,Invite Jo Vale,Jo assigned Sam and Moon Lab,,,,,
+,,,A4,Admin,Invite Kit Park,Kit linked only to Sam,,,,,
+,,,A5,Admin,Check invitation delivery,Both .test invitations delivered in the school inbox,,,,,
+,,,T1,Teacher,Mark attendance,Robin present for today’s Garden Robots lesson,,,,,
+,,,T2,Teacher,Compare submissions,Identifies Hi to Hello on attempt 2,,,,,
+,,,T3,Teacher,Send feedback,New comment saved on attempt 2; capture its wording,,,,,
+,,,P1,Parent,Locate feedback,Identifies Robin and reads the teacher’s new comment,,,,,
+,,,P2,Parent,Check attendance,Finds Robin’s present mark,,,,,
+,,,P3,Parent,Download saved report,Opens the saved PDF and identifies Robin and the report month,,,,,

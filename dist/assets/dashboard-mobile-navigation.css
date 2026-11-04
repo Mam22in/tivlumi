@@ -1,0 +1,21 @@
+/* Shared dashboard navigation: comfortable touch targets and visible states. */
+.workspace-switch{gap:12px;padding-top:8px;padding-bottom:8px}
+.workspace-switch a{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:8px 12px;border-radius:10px;line-height:1.4;text-align:center}
+.workspace-switch a[aria-current=page]{background:#e9efdb;box-shadow:none;text-decoration-thickness:2px}
+.workspace-switch a:focus-visible{outline:3px solid #603975;outline-offset:2px}
+.parent-tabs a,.dashboard .dash-nav.parent-tabs a{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:0;line-height:1.4;white-space:normal;overflow-wrap:break-word}
+.parent-tabs a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.parent-tabs a[aria-current=page]:hover{color:white}
+.workspace-switch a:active,.parent-tabs a:active{box-shadow:inset 0 0 0 2px currentColor}
+@media(max-width:760px){
+ .workspace-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:12px;padding-bottom:12px}
+ .workspace-switch span{grid-column:1/-1;margin:0;font-size:12px}
+ .workspace-switch a{font-size:14px;padding:8px 4px;background:#edf0e7}
+ .workspace-switch a[aria-current=page]{background:var(--green);color:white}
+ .parent-page .parent-tabs,.teacher-page .parent-tabs,.admin-page .admin-simple-nav,.dashboard .dash-nav.parent-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px}
+ .parent-tabs a,.dashboard .dash-nav.parent-tabs a{padding:12px 8px;font-size:15px}
+}
+
+@media(max-width:680px){header nav{flex-wrap:nowrap;gap:8px}header .logo{font-size:22px;gap:6px}header .logo svg{width:28px}header .menu{flex-shrink:0;min-height:48px}}
+
+@media(max-width:760px){.workspace-switch>span{display:block}}

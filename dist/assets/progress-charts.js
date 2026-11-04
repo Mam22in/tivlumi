@@ -1,0 +1,33 @@
+window.ProgressCharts=(()=>{
+ function series(snapshots,courseId=''){
+  const months=new Map();
+  for(const s of snapshots){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(s.month))continue;const old=months.get(s.month);if(!old||Date.parse(s.savedAt)>=Date.parse(old.savedAt))months.set(s.month,s);}
+  return [...months.values()].sort((a,b)=>a.month.localeCompare(b.month)).map(s=>{
+   if(courseId)s=ReportCourseFilter.snapshot(s,courseId);
+   const done=s.data.courses.reduce((n,c)=>n+c.done,0),total=s.data.courses.reduce((n,c)=>n+c.total,0);
+   return {month:s.month,savedAt:s.savedAt,done,total,percent:total?Math.round(done/total*100):null,activities:s.data.completed.length,present:s.data.totals.present,absent:s.data.totals.absent,unmarked:s.data.totals.unmarked};
+  });
+ }
+ function reportData(month,snapshot,courseId=''){
+  const eligible=ProgressSnapshots.all().filter(s=>s.month<=month&&(!snapshot||Date.parse(s.savedAt)<=Date.parse(snapshot.savedAt)));
+  if(snapshot){const index=eligible.findIndex(s=>s.id===snapshot.id);if(index>=0)eligible.splice(index,1);eligible.push(snapshot);}
+  return {comparison:PeriodComparison.section(PeriodComparison.compare(eligible,courseId)),summary:RangeSummary.section(RangeSummary.build(eligible,courseId)),rows:ReportDateRange.filter(series(eligible,courseId)),note:`Course: ${ReportCourseFilter.name(courseId)}. Older records use unique saved course names when IDs are unavailable. Selected range: ${ReportDateRange.label()}. Report includes months through ${month}. ${snapshot?'Uses versions available when the selected report was saved.':'Uses the latest saved versions at download time.'} Missing months are omitted, not zero. Learning progress reflects capture time, not historical month-end progress. Unmarked attendance is not absence.`};
+ }
+ const host=document.createElement('section');host.id='progress-trends';host.className='panel dash-section';host.setAttribute('aria-labelledby','progress-trends-title');document.querySelector('#monthly-report').after(host);
+ const label=m=>new Date(m+'-01T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'});
+
+ function render(){
+  const e=Classroom.escape;let all;
+  try{all=series(ProgressSnapshots.all(),ReportCourseFilter.selected);}catch{host.innerHTML='<h2 id="progress-trends-title">Alex’s progress over time</h2><p role="alert">Saved reports could not be read. Your existing data has not been changed.</p>';return;}
+  const rows=ReportDateRange.filter(all);
+  const maximum=Math.max(1,...rows.map(r=>r.present+r.absent+r.unmarked));
+  host.innerHTML=`<div class="dash-section-heading"><div><div class="overline">WATCH THEIR LEARNING GROW</div><h2 id="progress-trends-title">Alex’s progress over time</h2></div>${ReportCourseFilter.control('trend-course')}</div>${ReportDateRange.controls('chart-dates')}<p class="note">Latest saved version for each report month. Course progress reflects when each snapshot was captured, not historical month-end progress. Months without a snapshot are omitted, not counted as zero.</p>${!rows.length?'<p>No saved snapshots in the selected range. Change the range or save a monthly report.</p><a class="text-button" href="#monthly-report">Go to monthly reports ↗</a>':`${rows.length===1?'<p class="note">One saved month in this range. Widen the range or save another month to compare.</p>':''}<div class="trend-grid"><section aria-labelledby="learning-trend-title"><h3 id="learning-trend-title">Learning progress</h3><p class="note">Completed lessons / available lessons · 0–100%</p>${rows.map(r=>`<div class="trend-row"><div class="trend-label"><strong>${e(label(r.month))}</strong><span>${r.percent===null?'Course not available in this snapshot':`${r.done} / ${r.total} · ${r.percent}%`}</span></div><div class="trend-track" aria-hidden="true"><span class="trend-learning" style="width:${Math.max(0,Math.min(100,r.percent||0))}%"></span></div></div>`).join('')}<p class="note">Available lessons can change between captures, so a lower percentage does not necessarily mean lost progress.</p></section><section aria-labelledby="attendance-trend-title"><h3 id="attendance-trend-title">Lesson attendance</h3><p class="note">Lesson counts · shared scale: 0–${maximum}</p><div class="trend-legend"><span><i class="trend-present"></i>Present</span><span><i class="trend-absent"></i>Absent</span><span><i class="trend-unmarked"></i>Unmarked</span></div>${rows.map(r=>`<div class="trend-row"><div class="trend-label"><strong>${e(label(r.month))}</strong><span>${r.present} present · ${r.absent} absent · ${r.unmarked} unmarked</span></div><div class="trend-track" aria-hidden="true">${['present','absent','unmarked'].map(k=>`<span class="trend-${k}" style="width:${100*r[k]/maximum}%"></span>`).join('')}</div>${!r.present&&!r.absent&&!r.unmarked?'<small>No matching attendance records in this snapshot.</small>':''}</div>`).join('')}<p class="note">Unmarked lessons are not counted as absences.</p></section></div><details class="trend-details"><summary>View chart data and capture dates (${rows.length} ${rows.length===1?'month':'months'})</summary><div class="trend-table-wrap" tabindex="0" role="region" aria-label="Monthly snapshot chart data"><table><caption>Latest saved versions · exact chart values</caption><thead><tr><th scope="col">Report month</th><th scope="col">Captured (local)</th><th scope="col">Lessons complete</th><th scope="col">Progress</th><th scope="col">Activities that month</th><th scope="col">Present</th><th scope="col">Absent</th><th scope="col">Unmarked</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${e(label(r.month))}</th><td>${e(new Date(r.savedAt).toLocaleString())}</td><td>${r.done} / ${r.total}</td><td>${r.percent===null?'Not available':r.percent+'%'}</td><td>${r.activities}</td><td>${r.present}</td><td>${r.absent}</td><td>${r.unmarked}</td></tr>`).join('')}</tbody></table></div></details>`}`;
+  host.querySelector('.report-date-range').insertAdjacentHTML('afterend',RangeSummary.html(RangeSummary.build(ProgressSnapshots.all(),ReportCourseFilter.selected))+PeriodComparison.html(PeriodComparison.compare(ProgressSnapshots.all(),ReportCourseFilter.selected)));
+  ParentChecklist.bind(host,PeriodComparison.compare(ProgressSnapshots.all(),ReportCourseFilter.selected));
+  host.querySelector('#trend-course').onchange=event=>ReportCourseFilter.select(event.target.value);
+  ReportDateRange.bind(host,'chart-dates');
+ }
+ ['storage','progress-snapshot-saved','pageshow','focus','report-course-change','report-date-change','parent-checklist-change'].forEach(name=>window.addEventListener(name,render));render();
+ return {series,render,reportData};
+})();
+

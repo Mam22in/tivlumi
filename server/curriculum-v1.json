@@ -1,0 +1,68 @@
+[
+  {
+    "id": "robot-rescue",
+    "version": 1,
+    "name": "Robot Rescue",
+    "age": "9–12",
+    "summary": "Plan a rescue mission with movement, loops, and scoring.",
+    "lessons": [
+      {
+        "title": "Reach the launch pad",
+        "text": "A robot follows commands in order. move advances along the path; say displays a message.",
+        "goal": "Move four spaces and say Ready.",
+        "starter": "move(2)\nsay(\"Ready\")",
+        "solution": "move(4)\nsay(\"Ready\")",
+        "hint": "Change the distance to four."
+      },
+      {
+        "title": "Collect the supplies",
+        "text": "A repeat block runs its commands several times. Each trip moves one space and earns a point.",
+        "goal": "Use a loop to move three spaces and earn three points.",
+        "starter": "repeat(2) {\n move(1)\n score(1)\n}",
+        "solution": "repeat(3) {\n move(1)\n score(1)\n}",
+        "hint": "Run the loop three times."
+      },
+      {
+        "title": "Return to base",
+        "text": "turn reverses the robot’s direction. Plan an outward journey, then return part of the way.",
+        "goal": "Move five spaces, turn, move two spaces, and say Rescued!",
+        "starter": "move(5)\nturn()\nmove(1)\nsay(\"Rescued!\")",
+        "solution": "move(5)\nturn()\nmove(2)\nsay(\"Rescued!\")",
+        "hint": "After turning, two steps bring you back to position three."
+      }
+    ]
+  },
+  {
+    "id": "story-studio",
+    "version": 1,
+    "name": "Story Studio",
+    "age": "6–8",
+    "summary": "Build a tiny interactive story, one friendly command at a time.",
+    "lessons": [
+      {
+        "title": "Meet the storyteller",
+        "text": "Use say to give a character a voice. Put the words inside double quotes.",
+        "goal": "Make the character say Welcome, friend!",
+        "starter": "say(\"Welcome\")",
+        "solution": "say(\"Welcome, friend!\")",
+        "hint": "Include the comma, space, and exclamation mark."
+      },
+      {
+        "title": "A little journey",
+        "text": "Commands run from top to bottom. A story can have a beginning, a journey, and an ending.",
+        "goal": "Say Let us go, move two spaces, then say We arrived.",
+        "starter": "say(\"Let us go\")\nmove(1)\nsay(\"We arrived\")",
+        "solution": "say(\"Let us go\")\nmove(2)\nsay(\"We arrived\")",
+        "hint": "Keep the messages and change the journey to two spaces."
+      },
+      {
+        "title": "Three cheers",
+        "text": "A loop can repeat a spoken message. Try using repeat with say.",
+        "goal": "Say Hooray! three times using a loop.",
+        "starter": "repeat(2) {\n say(\"Hooray!\")\n}",
+        "solution": "repeat(3) {\n say(\"Hooray!\")\n}",
+        "hint": "Change the repeat count to three."
+      }
+    ]
+  }
+]

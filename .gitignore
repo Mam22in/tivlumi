@@ -1,0 +1,21 @@
+# Local state, secrets and recovery material
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.db-*
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+node_modules/
+server/data/
+server/recovery/
+# Local test output and historical hosting metadata
+.openai/
+.taste-skill/
+testing-logic-1-*/
+/*-preview.png
+school-trial/Maple Grove session *.csv
