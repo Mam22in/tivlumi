@@ -11,18 +11,21 @@ function createApp(filename, production){
  const mfa=production?require('./mfa.cjs').createMfa(store.db,production.mfaKey):null;
  function rate(key,max){const now=Date.now();if(buckets.size>2000)for(const [k,b]of buckets)if(b.until<now)buckets.delete(k);const b=buckets.get(key)||{count:0,until:now+15*60*1000};if(b.until<now){b.count=0;b.until=now+15*60*1000;}b.count++;buckets.set(key,b);if(b.count>max)throw new ApiError(429,'Too many attempts. Try again in 15 minutes.');}
  const assets={'/fonts/fredoka.ttf':['public/fonts/fredoka.ttf','font/ttf'],'/fonts/nunito.ttf':['public/fonts/nunito.ttf','font/ttf'],'/access':['public/access.html','text/html; charset=utf-8'],'/access.js':['public/access.js','text/javascript; charset=utf-8'],'/curriculum.js':['public/curriculum.js','text/javascript; charset=utf-8'],'/progress.js':['public/progress.js','text/javascript; charset=utf-8'],'/attendance-pdf.js':['../dist/assets/attendance-pdf.js','text/javascript; charset=utf-8'],'/reports.js':['public/reports.js','text/javascript; charset=utf-8'],'/pdf-lib.js':['../dist/assets/vendor/pdf-lib.min.js','text/javascript; charset=utf-8'],'/':['public/index.html','text/html; charset=utf-8'],'/app.js':['public/app.js','text/javascript; charset=utf-8'],'/app.css':['public/app.css','text/css; charset=utf-8'],'/site.css':['../dist/assets/site.css','text/css; charset=utf-8'],'/platform.css':['../dist/assets/platform.css','text/css; charset=utf-8']};
- const server=production?require('node:https').createServer(production.https):http.createServer();
+ const server=production?.https?require('node:https').createServer(production.https):http.createServer();
  server.on('request',async(req,res)=>{
+  const clientAddress=production?.transport==='loopback-proxy'?req.headers['x-sprout-client-ip']:req.socket.remoteAddress;
   const origin=production?.origin||'http://127.0.0.1:'+server.address().port;
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
   const setCookie=token=>res.setHeader('Set-Cookie',COOKIE+'='+token+'; Path=/api; HttpOnly; SameSite=Strict; Max-Age='+(token?28800:0)+(production?'; Secure':''));
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
   try{
+   if(production?.transport==='loopback-proxy'&&(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||req.headers['x-forwarded-proto']!=='https'||!require('node:net').isIP(clientAddress||'')))throw new ApiError(403,'HTTPS proxy required.');
+   if(production)res.setHeader('Strict-Transport-Security','max-age=31536000');
    if(req.headers.host!==new URL(origin).host)throw new ApiError(403,'Request host rejected.');
    const url=new URL(req.url,origin),pathname=url.pathname;
    if(req.method==='GET'&&assets[pathname]){const [file,type]=assets[pathname];res.writeHead(200,{'Content-Type':type});let content=fs.readFileSync(path.join(__dirname,file));if(production&&pathname==='/')content=content.toString().replace('<html lang="en">','<html lang="en" data-production>').replace('Database pilot','School platform').replace('Local school pilot','School platform').replace(/<details><summary>Pilot help[\s\S]*?<\/details>/,'');res.end(content);return;}
-   if(req.method==='GET'&&pathname==='/api/health'){send(200,{status:production?'ready':'local-pilot',database:'ready'});return;}
+   if(req.method==='GET'&&pathname==='/api/health'){store.db.prepare('SELECT 1').get();send(200,{status:production?'ready':'local-pilot',database:'ready'});return;}
    if(!pathname.startsWith('/api/'))throw new ApiError(404,'Page not found.');
    let body={};
    if(req.method!=='GET'){
@@ -34,11 +37,11 @@ function createApp(filename, production){
     try{body=JSON.parse(data||'{}');if(!body||Array.isArray(body)||typeof body!=='object')throw Error();}catch{throw new ApiError(400,'Invalid JSON request.');}
    }
    if(req.method==='POST'&&pathname==='/api/login'){
-    rate('ip:'+req.socket.remoteAddress,60);rate('email:'+String(body.email).toLowerCase().slice(0,254),10);if(inflight>=2)throw new ApiError(429,'Please wait a moment before signing in.');inflight++;
+    rate('ip:'+clientAddress,60);rate('email:'+String(body.email).toLowerCase().slice(0,254),10);if(inflight>=2)throw new ApiError(429,'Please wait a moment before signing in.');inflight++;
     try{const token=await store.login(body.email,body.password,cookie(req));const actor=store.authenticate(token);setCookie(token);send(200,mfa?.required(actor)?mfa.begin(actor):{...store.dashboard(actor),localInbox:actor.role==='admin'&&(!production||!!production.localInbox)});}finally{inflight--;}return;
    }
    if(req.method==='POST'&&pathname==='/api/account-links/redeem'){
-    rate('redeem:'+req.socket.remoteAddress,60);if(inflight>=2)throw new ApiError(429,'Please try again shortly.');inflight++;
+    rate('redeem:'+clientAddress,60);if(inflight>=2)throw new ApiError(429,'Please try again shortly.');inflight++;
     try{send(200,await store.redeemLink(body));}finally{inflight--;}return;
    }
    const actor=store.authenticate(cookie(req));
@@ -106,8 +109,11 @@ function createApp(filename, production){
  return {server,store};
 }
 if(require.main===module && process.env.NODE_ENV==='production'){
- require('./production.cjs').prepare(process.env).then(({app,config})=>app.server.listen(config.port,'127.0.0.1',()=>console.log('CodeSprout HTTPS listener ready.'))).catch(e=>{console.error(e.message);process.exitCode=1;});
-}else if(require.main===module && (Object.keys(process.env).some(key=>['SPROUT_DATABASE','SPROUT_ORIGIN','SPROUT_TLS_KEY','SPROUT_TLS_CERT','SPROUT_OWNER_PASSWORD_FILE','SPROUT_OWNER_EMAIL','SPROUT_MFA_KEY_FILE'].includes(key)) || (process.env.NODE_ENV && !['test','development'].includes(process.env.NODE_ENV)))){
+ require('./production.cjs').prepare(process.env).then(({app,config})=>{
+  require('./lifecycle.cjs').installShutdown(app);
+  app.server.listen(config.port,'127.0.0.1',()=>console.log('CodeSprout production listener ready.'));
+ }).catch(e=>{console.error(e.message);process.exitCode=1;});
+}else if(require.main===module && (Object.keys(process.env).some(key=>['SPROUT_TRANSPORT','SPROUT_PORT','SPROUT_TEST_INBOX','SPROUT_DATABASE','SPROUT_ORIGIN','SPROUT_TLS_KEY','SPROUT_TLS_CERT','SPROUT_OWNER_PASSWORD_FILE','SPROUT_OWNER_EMAIL','SPROUT_MFA_KEY_FILE'].includes(key)) || (process.env.NODE_ENV && !['test','development'].includes(process.env.NODE_ENV)))){
  throw Error('Invalid startup mode. Set NODE_ENV=production for production settings.');
 }else if(require.main===module){const folder=path.join(__dirname,'data');fs.mkdirSync(folder,{recursive:true});const app=createApp(path.join(folder,'pilot.sqlite'));app.store.seed().then(()=>app.server.listen(4180,'127.0.0.1',()=>console.log('CodeSprout database pilot: http://127.0.0.1:4180'))).catch(e=>{console.error(e.message);process.exitCode=1;});}
 module.exports={createApp,COOKIE};

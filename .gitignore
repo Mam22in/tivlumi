@@ -19,3 +19,7 @@ server/recovery/
 testing-logic-1-*/
 /*-preview.png
 school-trial/Maple Grove session *.csv
+
+# Deployment secrets
+/deploy/production.env
+*.sproutpack

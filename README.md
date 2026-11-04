@@ -43,3 +43,7 @@ Additional targeted tests live in `server/test-*.cjs`. Browser tests require Pla
 Contains application source, static assets, tests and setup documentation. Local databases, backups, certificates, MFA encryption keys, logs and completed trial scorecards are excluded. Demo credentials in fixtures are fictional test credentials only.
 
 This repository is a development checkpoint, not a production deployment. No hosting or deployment workflow is configured here.
+
+## Deployment preparation
+
+See [deploy/README.md](deploy/README.md) for the Linux service, HTTPS proxy, secret setup, validation and remaining launch gates. No deployment is triggered automatically.

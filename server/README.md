@@ -385,3 +385,7 @@ Use Simulate delivery failure before issuing a link to test a failed delivery. C
 The production HTTPS rehearsal enables this feature only when SPROUT_TEST_INBOX=1 and the configured origin is loopback. It is disabled by default in production mode. Test inbox content includes private access links, so use fictional records for rehearsals. Database recovery clears the test inbox together with old account links.
 
 Run test-local-mail.cjs with local Playwright and Chrome available for browser checks of delivery failure, retry, invitations and password recovery, plus access denial across schools and invalid link handling.
+
+## Hosted deployment preparation
+
+The Linux single-server deployment is documented in [deploy/README.md](../deploy/README.md). Set SPROUT_TRANSPORT=loopback-proxy only behind the supplied local Caddy proxy. SPROUT_PORT selects the internal loopback port; the public SPROUT_ORIGIN remains HTTPS. Direct TLS remains the default. Production now drains requests on SIGTERM/SIGINT, checks database availability in its health endpoint and sends HSTS. Run node server/test-deployment.cjs for the proxy and lifecycle checks.

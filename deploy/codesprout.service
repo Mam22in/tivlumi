@@ -1,0 +1,31 @@
+[Unit]
+Description=CodeSprout school platform
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=codesprout
+Group=codesprout
+WorkingDirectory=/opt/codesprout/current
+EnvironmentFile=/etc/codesprout/production.env
+ExecStart=/usr/bin/node server/server.cjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+UMask=0077
+StateDirectory=codesprout
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/codesprout
+RestrictSUIDSGID=true
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

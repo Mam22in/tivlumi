@@ -1,0 +1,10 @@
+# Replace this hostname with the hostname in SPROUT_ORIGIN.
+school.example.com {
+    reverse_proxy 127.0.0.1:4182 {
+        header_up X-Forwarded-Proto https
+        header_up X-Sprout-Client-IP {remote_host}
+        transport http {
+            keepalive 2s
+        }
+    }
+}
