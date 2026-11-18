@@ -14,7 +14,7 @@ window.SproutProgress=(()=>{
  async function download(r,school,b){const {sections,monthName,note}=presentation(r);
     const bytes=await AttendancePDF.build({includeAttendance:false,title:'Monthly progress report',reportLabel:r.savedAt?'SAVED FAMILY SNAPSHOT':'LOCAL FAMILY REPORT',filters:[['School',school],['Child',r.child.name],['Month',monthName],['Time zone',r.timeZone],...(r.savedAt?[['Snapshot saved',new Date(r.savedAt).toLocaleString()]]:[])],sections,footer:note});
     if(!b.isConnected)return;
-    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download=(r.savedAt?'codesprout-snapshot-':'codesprout-progress-')+r.child.id+'-'+r.month+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download=(r.savedAt?'tivlumi-snapshot-':'tivlumi-progress-')+r.child.id+'-'+r.month+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
  }
  function courseSummary(items,course,from,to){
   const totals=new Map(),missing=new Set();
@@ -88,7 +88,7 @@ window.SproutProgress=(()=>{
   course.onchange=from.onchange=to.onchange=draw;draw();
   button.onclick=async()=>{button.disabled=true;[course,from,to].forEach(s=>s.disabled=true);try{if(JSON.stringify(await verify())!==JSON.stringify(items))throw Error('Your saved reports changed. Reopen Monthly progress before downloading.');if(!button.isConnected)return;
    const bytes=await AttendancePDF.build({includeAttendance:false,title:'Progress trends',reportLabel:'LOCAL FAMILY REPORT',filters:[['School',school],['Child',r.child.name],['Selection',note]],sections:[summary,{title:'Monthly activity',headers:['Month','Completed activities','Teacher reviews'],widths:[163,180,180],data:rows.map(x=>[x.month,x.activities,x.feedback])}],trends:{rows,note,comparison},footer:'Based on saved monthly reports for this child.'});
-   if(!button.isConnected)return;const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='codesprout-trends-'+r.child.id+'-'+from.value+'-'+to.value+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);status.textContent='Trends PDF download started.';
+   if(!button.isConnected)return;const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='tivlumi-trends-'+r.child.id+'-'+from.value+'-'+to.value+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);status.textContent='Trends PDF download started.';
   }catch(err){status.textContent=err.message;}finally{button.disabled=false;[course,from,to].forEach(s=>s.disabled=false);}};
  }
  async function mount(host,{api,E,school,memberId}){

@@ -47,7 +47,7 @@ function createLocalMail(db,enabled){
    const status=linkStatus(row),url=status==='active'?origin+'/access#'+row.token:null;
    const subject=row.purpose==='invite'?'Your invitation to '+row.school:'Reset your '+row.school+' password';
    return {id:row.id,recipient:row.recipient,subject,status:row.status,attempts:row.attempts,nextRetryAt:status==='active'?row.next_retry:null,createdAt:row.created_at,deliveredAt:row.delivered_at,expiresAt:row.expires_at,linkStatus:status,url:row.status==='delivered'?url:null,
-    text:'Hello '+row.name+',\n\n'+(row.purpose==='invite'?row.school+' has invited you to join CodeSprout. Set your password to activate your account.':'A password reset was requested by your school admin for your '+row.school+' account.')+'\n\nThis link can be used once and expires at '+new Date(row.expires_at).toISOString()+'.\nIf you did not expect this message, contact your school.\n\n'+row.school+' · CodeSprout'};
+    text:'Hello '+row.name+',\n\n'+(row.purpose==='invite'?row.school+' has invited you to join Tivlumi. Set your password to activate your account.':'A password reset was requested by your school admin for your '+row.school+' account.')+'\n\nThis link can be used once and expires at '+new Date(row.expires_at).toISOString()+'.\nIf you did not expect this message, contact your school.\n\n'+row.school+' · Tivlumi'};
   })};
  }
  function configure(a,fail){authorize(a);if(typeof fail!=='boolean')throw new ApiError(400,'Choose a delivery test mode.');db.prepare('INSERT INTO local_mail_settings VALUES(?,?) ON CONFLICT(school_id) DO UPDATE SET fail=excluded.fail').run(a.school_id,Number(fail));}

@@ -44,3 +44,9 @@ CREATE TABLE IF NOT EXISTS curriculum_imports(
 CREATE TABLE IF NOT EXISTS account_links(member_id TEXT PRIMARY KEY,school_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,purpose TEXT NOT NULL CHECK(purpose IN ('invite','reset')),expires_at INTEGER NOT NULL,FOREIGN KEY(school_id,member_id) REFERENCES memberships(school_id,id));
 
 CREATE INDEX IF NOT EXISTS idx_invitation_audit ON audit(school_id,target,id) WHERE action IN ('complete-invite','issue-invite-link','revoke-invite');
+
+CREATE TABLE IF NOT EXISTS lesson_formats(school_id TEXT NOT NULL,lesson_id TEXT NOT NULL,type TEXT NOT NULL CHECK(type IN ('coding','reading','video','audio','quiz','assignment')),config TEXT NOT NULL DEFAULT '{}',PRIMARY KEY(school_id,lesson_id),FOREIGN KEY(school_id,lesson_id) REFERENCES lessons(school_id,id));
+CREATE TABLE IF NOT EXISTS assignment_completions(school_id TEXT NOT NULL,attempt_id TEXT NOT NULL,completed_at TEXT NOT NULL,PRIMARY KEY(school_id,attempt_id),FOREIGN KEY(school_id,attempt_id) REFERENCES attempts(school_id,id));
+
+CREATE TABLE IF NOT EXISTS course_import_previews(id TEXT PRIMARY KEY,school_id TEXT NOT NULL REFERENCES schools(id),user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL,name TEXT NOT NULL,source BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS course_import_sources(school_id TEXT NOT NULL,course_id TEXT NOT NULL,name TEXT NOT NULL,source BLOB NOT NULL,PRIMARY KEY(school_id,course_id),FOREIGN KEY(school_id,course_id) REFERENCES courses(school_id,id));

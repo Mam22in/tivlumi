@@ -6,14 +6,14 @@
  const parse=(key,fallback)=>{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw);};
  const plans={starter:{label:'Starter',students:50,teachers:5},growth:{label:'Growth',students:200,teachers:15},scale:{label:'Scale',students:500,teachers:40}};
  const owner={id:'platform-owner',role:'owner',name:'Platform Owner',email:'owner@example.com',status:'active'};
- function schools(){return parse(registry,[]);}
+ function schools(){return parse(registry,[]).map(s=>s.id==='codesprout'&&s.name==='CodeSprout School'?{...s,name:'Tivlumi School'}:s);}
  function seed(id,email){localStorage.setItem(prefix(id)+directory,JSON.stringify({students:[],teachers:[],courses:[],parents:[]}));localStorage.setItem(prefix(id)+accounts,JSON.stringify([{id:'admin-demo',role:'admin',name:'School admin',email,profileId:'admin-demo',status:'active'}]));localStorage.setItem(prefix(id)+'codesprout.schedule.v1','[]');localStorage.setItem(prefix(id)+'codesprout.ownership.v1',JSON.stringify({studentId:null,parentChildIds:[],teacherId:null,teacherStudentIds:[],legacyEnrolments:{}}));}
  // Copy first, commit the registry last. Originals remain as a recovery copy.
  if(localStorage.getItem(registry)===null){
   const originals=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith('codesprout.')&&!key.startsWith('codesprout.school.')&&!key.startsWith('codesprout.platform.'))originals.push([key,localStorage.getItem(key)]);}
   originals.forEach(([key,value])=>localStorage.setItem(prefix('codesprout')+key,value));
   seed('test-school','admin@test-school.example');
-  localStorage.setItem(registry,JSON.stringify([{id:'codesprout',name:'CodeSprout School',plan:'growth',extraTeachers:0,curriculum:true,status:'active'},{id:'test-school',name:'Willow Test School',plan:'starter',extraTeachers:0,curriculum:false,status:'active'}]));
+  localStorage.setItem(registry,JSON.stringify([{id:'codesprout',name:'Tivlumi School',plan:'growth',extraTeachers:0,curriculum:true,status:'active'},{id:'test-school',name:'Willow Test School',plan:'starter',extraTeachers:0,curriculum:false,status:'active'}]));
  }
  const bound=localStorage.getItem(context)||'codesprout';
  const current=()=>schools().find(s=>s.id===bound);

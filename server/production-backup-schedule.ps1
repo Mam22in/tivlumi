@@ -93,6 +93,6 @@ $overdue=[datetimeoffset]::UtcNow -gt $deadline
 $state=if($failed){'Failed'}elseif($overdue){'Overdue'}elseif($last){'Healthy'}else{'Awaiting first backup'}
 if($Action -eq 'Check' -and ($failed -or $overdue)){
  $shell=New-Object -ComObject WScript.Shell
- [void]$shell.Popup("Production backup: $state. Check the schedule and run a verified backup. Recovery directory: $root",60,'CodeSprout backup alert',48)
+ [void]$shell.Popup("Production backup: $state. Check the schedule and run a verified backup. Recovery directory: $root",60,'Tivlumi backup alert',48)
 }
 [pscustomobject]@{State=$state;LastVerified=$last;Deadline=$deadline;Overdue=$overdue;Task=$name;Keep=$config.Keep}

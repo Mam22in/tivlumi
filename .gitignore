@@ -23,3 +23,6 @@ school-trial/Maple Grove session *.csv
 # Deployment secrets
 /deploy/production.env
 *.sproutpack
+
+.import-venv/
+__pycache__/

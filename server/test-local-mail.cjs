@@ -30,7 +30,7 @@ const {chromium}=require('playwright');
   await page.getByRole('link',{name:'Open account link'}).waitFor();
   message=(await messages())[0];assert.equal(message.attempts,3);assert.equal(message.expiresAt,invite.expiresAt);assert.equal(message.url,origin+'/access#'+invite.token);
   await req(admin,'/local-inbox/retry',{id:message.id});assert.equal((await messages())[0].attempts,3);
-  assert(message.text.includes('New Parent')&&message.subject.includes('CodeSprout'));
+  assert(message.text.includes('New Parent')&&message.subject.includes('Tivlumi'));
   const account=await browser.newPage();account.setDefaultTimeout(10000);
   await account.goto(message.url);
   await account.locator('input[type=password]').first().fill('New parent password 123!');

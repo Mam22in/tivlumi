@@ -50,7 +50,7 @@ module.exports=async function rehearse({req,owner,store,cmd,click,evalPage,delay
   await click('[data-section="notifications"]');await click('[data-open-notification="'+again.id+':feedback:1"]');await click('[id="activity-'+again.id+'"]');
   assert((await evalPage("document.querySelector('#content').innerText")).includes('Nice second attempt at '+school));
   await click('[data-section="reports"]');await click('[data-report="progress"]');await wait("!!document.querySelector('#progress-month')");await evalPage("document.querySelector('#progress-month').value="+JSON.stringify(month));await click('#report-pane form button');await click('#progress-pdf');
-  const file=path.join(output,'codesprout-progress-'+child+'-'+month+'.pdf');
+  const file=path.join(output,'tivlumi-progress-'+child+'-'+month+'.pdf');
   for(let i=0;i<150&&(!fs.existsSync(file)||!fs.readFileSync(file).subarray(-30).includes(Buffer.from('%%EOF')));i++)await delay(100);
   assert(fs.readFileSync(file).subarray(0,5).equals(Buffer.from('%PDF-')));fs.renameSync(file,path.join(output,slug+'-partner.pdf'));
   console.log(school+': invitation to first class, retry, feedback, attendance and parent PDF passed.');

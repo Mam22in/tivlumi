@@ -1,4 +1,4 @@
-name: Validate CodeSprout
+name: Validate Tivlumi
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -11,7 +11,14 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
+      - run: |
+          python3 -m venv .import-venv
+          .import-venv/bin/python -m pip install -r server/requirements-import.txt
+      - run: node server/test-course-import.cjs
+        env:
+          TIVLUMI_PYTHON: .import-venv/bin/python
       - run: node server/test.cjs
+      - run: node server/test-lesson-types.cjs
       - run: node server/test-production.cjs
       - run: node server/test-deployment.cjs
 

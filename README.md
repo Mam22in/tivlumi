@@ -1,4 +1,4 @@
-# CodeSprout
+# Tivlumi
 
 Local programming-school platform with student, parent, teacher, school-admin and platform-owner experiences. Includes course building, curriculum imports, coding exercises and reviews, scheduling, attendance, reports, invitations and a private local test inbox.
 
@@ -47,3 +47,11 @@ This repository is a development checkpoint, not a production deployment. No hos
 ## Deployment preparation
 
 See [deploy/README.md](deploy/README.md) for the Linux service, HTTPS proxy, secret setup, validation and remaining launch gates. No deployment is triggered automatically.
+
+## Tivlumi branding and compatibility
+
+The public prototype and database platform use the Tivlumi name. Tiv is the orange primary mark; Little Explorer is the companion for onboarding and learning. Shared SVGs, locally served Fredoka/Nunito fonts, and brand styles live in `dist/assets/brand/`. The same mark appears in newly generated PDF reports.
+
+Existing browser-storage keys, JavaScript data globals, school/profile IDs, database application IDs, encrypted backup signatures, `SPROUT_*` environment variables, and scheduled backup task names retain their original identifiers intentionally. Do not rename them as a cosmetic cleanup: old sessions, saved work, backups and installed schedules depend on them. Original prototype demo passwords still work; new sample-fill controls use `tivlumi`. Database account passwords and MFA keys are unchanged. Only the unchanged built-in pilot school name is refreshed when the pilot seeds; custom school names and saved snapshot content are preserved.
+
+The checkout directory and GitHub repository keep their existing names. Nothing was published, deployed, or registered as part of the rebrand. The Linux deployment template is now `deploy/tivlumi.service`; use it for fresh installations, not as an automatic migration of an existing server.

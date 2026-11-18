@@ -63,7 +63,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
  await cmd('Page.setDownloadBehavior',{behavior:'allow',downloadPath:output});
  for(const t of teams){await cmd('Network.clearBrowserCookies');const cookie=t.parent.cookie.split('=');await cmd('Network.setCookie',{name:cookie[0],value:cookie[1],url:base,path:'/api',httpOnly:true});await cmd('Page.navigate',{url:base});await delay(250);
  if(await evalPage('Boolean(document.querySelector('+JSON.stringify('#sample')+'))')){await evalPage('document.querySelector('+JSON.stringify('#sample')+').value='+JSON.stringify('parent@'+t.school+'.test'));await click('#fill');await click('#login button[type=submit]');} await click('[data-section="reports"]');await click('[data-report="progress"]');await click('[data-snapshot="'+month+'"]');
- const file=path.join(output,'codesprout-snapshot-alex-'+month+'.pdf');for(let i=0;i<150&&(!fs.existsSync(file)||!fs.readFileSync(file).subarray(-30).includes(Buffer.from('%%EOF')));i++)await delay(100);assert(fs.readFileSync(file).subarray(0,5).equals(Buffer.from('%PDF-')));fs.renameSync(file,path.join(output,t.school+'.pdf'));console.log(t.school+' browser download passed.');
+ const file=path.join(output,'tivlumi-snapshot-alex-'+month+'.pdf');for(let i=0;i<150&&(!fs.existsSync(file)||!fs.readFileSync(file).subarray(-30).includes(Buffer.from('%%EOF')));i++)await delay(100);assert(fs.readFileSync(file).subarray(0,5).equals(Buffer.from('%PDF-')));fs.renameSync(file,path.join(output,t.school+'.pdf'));console.log(t.school+' browser download passed.');
  assert((await evalPage("document.querySelector('.course-summary').innerText")).includes('Incomplete course breakdowns were excluded for: 2000-01'));
  await evalPage("const c=document.querySelector('.trend-output').parentElement.querySelector('[name=course]');c.value='hello';c.onchange()");
  const chart=await evalPage("document.querySelector('.trend-output').innerText");assert(chart.includes('2000-01')&&chart.includes(month));assert(chart.includes('Learning: 1 of 1 lessons'));assert(chart.includes(t.mark==='present'?'Present: 1':'Absent: 1'));
@@ -74,7 +74,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
  assert((await evalPage("document.querySelector('.course-summary').innerText")).includes('Completed activities: 1 · Teacher reviews: 2'));
  assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('.period-values tbody tr:first-child td'),x=>x.innerText)"),['0','1','+1']);
  assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('.period-values tbody tr:nth-child(2) td'),x=>x.innerText)"),['0','2','+2']);
- await click('[data-trend-pdf]');const trend=path.join(output,'codesprout-trends-alex-'+month+'-'+month+'.pdf');for(let i=0;i<150&&(!fs.existsSync(trend)||!fs.readFileSync(trend).subarray(-30).includes(Buffer.from('%%EOF')));i++)await delay(100);assert(fs.readFileSync(trend).subarray(0,5).equals(Buffer.from('%PDF-')));fs.renameSync(trend,path.join(output,t.school+'-trends.pdf'));console.log(t.school+' course and range chart plus trends PDF passed.');
+ await click('[data-trend-pdf]');const trend=path.join(output,'tivlumi-trends-alex-'+month+'-'+month+'.pdf');for(let i=0;i<150&&(!fs.existsSync(trend)||!fs.readFileSync(trend).subarray(-30).includes(Buffer.from('%%EOF')));i++)await delay(100);assert(fs.readFileSync(trend).subarray(0,5).equals(Buffer.from('%PDF-')));fs.renameSync(trend,path.join(output,t.school+'-trends.pdf'));console.log(t.school+' course and range chart plus trends PDF passed.');
 
  }
  for(const t of teams){
@@ -154,7 +154,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
   await evalPage("document.querySelector('#account-search').value="+JSON.stringify(t.name)+";document.querySelector('#account-type').value='parent';document.querySelector('#account-status').value='Disabled'");await click('#account-filters [type=submit]');
   assert.equal(await evalPage("document.querySelectorAll('[data-edit]').length"),1);
   for(const kind of ['csv','pdf']){
-   await click('[data-export="'+kind+'"]');const file=path.join(output,'codesprout-accounts.'+kind);for(let i=0;i<120&&(!fs.existsSync(file)||!fs.statSync(file).size||(kind==='pdf'&&!fs.readFileSync(file).subarray(-30).includes(Buffer.from('%%EOF'))));i++)await delay(100);
+   await click('[data-export="'+kind+'"]');const file=path.join(output,'tivlumi-accounts.'+kind);for(let i=0;i<120&&(!fs.existsSync(file)||!fs.statSync(file).size||(kind==='pdf'&&!fs.readFileSync(file).subarray(-30).includes(Buffer.from('%%EOF'))));i++)await delay(100);
    const bytes=fs.readFileSync(file);if(kind==='csv'){const csv=bytes.toString();assert(csv.includes('parent@'+t.school+'.test'));assert(!csv.includes('parent@'+teams.find(x=>x!==t).school+'.test'));assert(csv.includes('"Parent","0","1","1"'));assert(csv.includes('"Disabled","'+t.name+'"'));}else assert(bytes.subarray(0,5).equals(Buffer.from('%PDF-')));
    fs.renameSync(file,path.join(output,t.school+'-accounts.'+kind));
   }

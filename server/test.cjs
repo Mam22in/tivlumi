@@ -6,6 +6,14 @@ const assert=require('node:assert/strict'),{createApp,COOKIE}=require('./server.
  async function request(c,route,body,options={}){const res=await fetch(origin+route,{method:body?'POST':'GET',headers:{...(body?{'Origin':origin,'Content-Type':'application/json'}:{}),...(c.cookie?{Cookie:c.cookie}:{}),...options.headers},body:body?JSON.stringify({csrf:c.csrf,...body}):undefined});if(res.headers.get('set-cookie'))c.cookie=res.headers.get('set-cookie').split(';')[0];const data=await res.json().catch(()=>({}));if(data.csrf)c.csrf=data.csrf;return {res,data};}
  async function login(email){const c=client(),r=await request(c,'/api/login',{email,password:'LocalSprout!2026'});equal(r.res.status,200);assert(r.res.headers.get('set-cookie').includes('HttpOnly'));assert(r.res.headers.get('set-cookie').includes('SameSite=Strict'));return c;}
  try{
+  // Rebranding refreshes only the original demo school name, never custom school data.
+  const beforeAccounts=JSON.stringify(store.db.prepare('SELECT * FROM users ORDER BY id').all());
+  store.db.prepare("UPDATE schools SET name='CodeSprout Pilot' WHERE id='sprout'").run();await store.seed();
+  equal(store.db.prepare("SELECT name FROM schools WHERE id='sprout'").get().name,'Tivlumi Pilot');
+  equal(JSON.stringify(store.db.prepare('SELECT * FROM users ORDER BY id').all()),beforeAccounts);
+  store.db.prepare("UPDATE schools SET name='My custom school' WHERE id='sprout'").run();await store.seed();
+  equal(store.db.prepare("SELECT name FROM schools WHERE id='sprout'").get().name,'My custom school');
+  store.db.prepare("UPDATE schools SET name='Tivlumi Pilot' WHERE id='sprout'").run();
   equal((await request(client(),'/api/me')).res.status,401);
   equal((await request(client(),'/api/login',{email:'student@sprout.test',password:'wrong'})).res.status,401);
   equal((await request(client(),'/api/login',{email:'student@sprout.test',password:'LocalSprout!2026'},{headers:{Origin:'https://other.example'}})).res.status,403);

@@ -38,7 +38,7 @@ window.AttendanceReports=(()=>{
   const list=filter(rows(Classroom.schedule(),Classroom.records('codesprout.attendance.v1'),AdminData.read()),{student:$('report-student').value,course:$('report-course').value,month:$('report-month').value,status:$('report-status').value}).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   if(!list.length)return;
   const group=$('report-group').value,text=kind==='summary'?exportSummary(list,group):exportRows(list);
-  const name=`codesprout-attendance-${kind==='summary'?'summary-by-'+group:'records'}-${$('report-month').value||'all-months'}-${$('report-status').value||'all-statuses'}.csv`;
+  const name=`tivlumi-attendance-${kind==='summary'?'summary-by-'+group:'records'}-${$('report-month').value||'all-months'}-${$('report-status').value||'all-statuses'}.csv`;
   try{const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$('report-export-status').textContent=`CSV download started: ${name} (${kind==='summary'?summary(list,group).length:list.length} rows).`;}catch{$('report-export-status').textContent='Could not start the download. Please try again.';}
  }
  $('report-pdf').onclick=()=>AttendancePDF.download(panel);

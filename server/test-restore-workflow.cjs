@@ -41,7 +41,7 @@ module.exports=async function drill({dir,file,env,origin,app,browser,first,secon
   });
   await page.locator('[data-section="reports"]').click();await page.locator('[data-report="progress"]').click();
   await page.locator('[data-snapshot="'+month+'"]').waitFor();console.log('Archived report found in browser.');const download=page.waitForEvent('download',{timeout:20000});await page.locator('[data-snapshot="'+month+'"]').click();
-  let pdf;try{pdf=await download;}catch(e){throw Error('PDF download failed: '+await page.locator('#message').innerText()+' '+await page.locator('#archive-status').innerText());}assert.equal(pdf.suggestedFilename(),'codesprout-snapshot-'+child+'-'+month+'.pdf');
+  let pdf;try{pdf=await download;}catch(e){throw Error('PDF download failed: '+await page.locator('#message').innerText()+' '+await page.locator('#archive-status').innerText());}assert.equal(pdf.suggestedFilename(),'tivlumi-snapshot-'+child+'-'+month+'.pdf');
   const bytes=fs.readFileSync(await pdf.path());
   const lib=require('../dist/assets/vendor/pdf-lib.min.js'),doc=await lib.PDFDocument.load(bytes);
   const text=await page.evaluate(()=>window.printedText.join(' '));for(const term of ['Robin Reed','Garden Robotics','Light the garden','2025'])assert(text.includes(term),'Missing printed report field: '+term);

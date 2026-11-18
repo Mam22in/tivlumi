@@ -1,12 +1,12 @@
 window.AttendancePDF=(()=>{
  async function build({rows,groups,filters,includeAttendance=true,sections=[],trends=null,reportLabel='LOCAL ATTENDANCE REPORT',generatedAt=new Date().toLocaleString(),title='Attendance report',footer='Local testing report. One record per student per ended lesson. Future, in-progress, cancelled, and removed lessons are excluded. Not marked is not counted as absent.'}){
   const pages=[],W=595,H=842,M=36,bottom=794;let canvas,ctx,y;
-  function page(){canvas=document.createElement('canvas');canvas.width=W*2;canvas.height=H*2;ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);pages.push(canvas);ctx.fillStyle='#184b3d';ctx.font='bold 19px Arial';ctx.fillText('codesprout.',M,40);ctx.font='10px Arial';ctx.fillText(reportLabel,M,58);y=80;}
+  function page(){canvas=document.createElement('canvas');canvas.width=W*2;canvas.height=H*2;ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);pages.push(canvas);ctx.fillStyle='#153a3c';ctx.font='bold 19px Arial';ctx.save();ctx.translate(M,16);ctx.scale(.34,.34);ctx.fillStyle='#f47735';ctx.fill(new Path2D('M8 17C8 8 17 5 26 8l9 3c6 2 11-4 20-4 12 0 19 6 19 16 0 10-7 17-17 17h-5v22c0 11-6 17-16 17S20 73 20 62V39C12 38 5 32 5 24c0-3 1-5 3-7Z'));ctx.fillStyle='#153a3c';ctx.beginPath();ctx.ellipse(30,28,3,4,0,0,Math.PI*2);ctx.ellipse(47,28,3,4,0,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#153a3c';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(33,39);ctx.quadraticCurveTo(39,45,45,38);ctx.stroke();ctx.restore();ctx.fillText('tivlumi',M+34,40);ctx.font='10px Arial';ctx.fillText(reportLabel,M,58);y=80;}
   function wrap(value,width,size=10,bold=false){ctx.font=`${bold?'bold ':''}${size}px Arial`;const lines=[];for(const paragraph of String(value??'').split(/\r?\n/)){let line='';for(const word of paragraph.split(/\s+/)){if(ctx.measureText(line+(line?' ':'')+word).width<=width){line+=(line?' ':'')+word;continue;}if(line)lines.push(line);line='';for(const char of word){if(ctx.measureText(line+char).width>width&&line){lines.push(line);line='';}line+=char;}}lines.push(line);}return lines;}
   function text(value,size=10,bold=false){const lines=wrap(value,W-M*2,size,bold);for(const line of lines){if(y+size+5>bottom)page();ctx.font=`${bold?'bold ':''}${size}px Arial`;ctx.fillStyle='#243e34';ctx.fillText(line,M,y+size);y+=size+5;}}
   function table(title,headers,widths,data){
    const rowHeight=26;
-   function heading(){if(y+65>bottom)page();y+=12;text(title,14,true);y+=5;ctx.fillStyle='#eaf0e4';ctx.fillRect(M,y,W-2*M,rowHeight);let x=M;headers.forEach((h,i)=>{ctx.font='bold 9px Arial';ctx.fillStyle='#184b3d';ctx.fillText(h,x+7,y+16);x+=widths[i];});y+=rowHeight;}
+   function heading(){if(y+65>bottom)page();y+=12;text(title,14,true);y+=5;ctx.fillStyle='#eaf0e4';ctx.fillRect(M,y,W-2*M,rowHeight);let x=M;headers.forEach((h,i)=>{ctx.font='bold 9px Arial';ctx.fillStyle='#153a3c';ctx.fillText(h,x+7,y+16);x+=widths[i];});y+=rowHeight;}
    heading();
    for(const row of data){let cells=row.map((v,i)=>wrap(v,widths[i]-14)),remaining=Math.max(...cells.map(c=>c.length));
     if(remaining*14+14<=bottom-135&&y+remaining*14+14>bottom){page();heading();}
@@ -45,8 +45,8 @@ window.AttendancePDF=(()=>{
    if(data.length){page();text('Trend data & capture dates',22,true);y+=8;text(trends.note,10);table('Source snapshots',['Month / captured (local)','Learning','Activities','Present / absent / unmarked'],[195,90,65,173],data.map(r=>[`${monthLabel(r.month)}\n${new Date(r.savedAt).toLocaleString()}`,`${r.done} / ${r.total}\n${r.percent===null?'N/A':r.percent+'%'}`,r.activities,`${r.present} / ${r.absent} / ${r.unmarked}`]));}
   }
   if(trends){y+=16;text(footer,9);}
-  const pdf=await PDFLib.PDFDocument.create();pdf.setTitle('CodeSprout '+title);pdf.setCreator('CodeSprout local reports');
-  for(let i=0;i<pages.length;i++){const c=pages[i],context=c.getContext('2d');context.setTransform(1,0,0,1,0,0);context.font='18px Arial';context.fillStyle='#526354';context.fillText(`CodeSprout · Local report                                      Page ${i+1} of ${pages.length}`,M*2,822*2);const png=await pdf.embedPng(c.toDataURL('image/png'));pdf.addPage([W,H]).drawImage(png,{x:0,y:0,width:W,height:H});}
+  const pdf=await PDFLib.PDFDocument.create();pdf.setTitle('Tivlumi '+title);pdf.setCreator('Tivlumi local reports');
+  for(let i=0;i<pages.length;i++){const c=pages[i],context=c.getContext('2d');context.setTransform(1,0,0,1,0,0);context.font='18px Arial';context.fillStyle='#526354';context.fillText(`Tivlumi · Local report                                      Page ${i+1} of ${pages.length}`,M*2,822*2);const png=await pdf.embedPng(c.toDataURL('image/png'));pdf.addPage([W,H]).drawImage(png,{x:0,y:0,width:W,height:H});}
   return pdf.save();
  }
  async function download(panel){
@@ -56,7 +56,7 @@ window.AttendancePDF=(()=>{
    const rows=AttendanceReports.filter(AttendanceReports.rows(Classroom.schedule(),Classroom.records('codesprout.attendance.v1'),AdminData.read()),filters).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
    if(!rows.length){status.textContent='No matching rows to download. Change the filters first.';return;}
    const groups=AttendanceReports.summary(rows,value('group')),labels=['student','course','month','status','group'].map(id=>[id==='group'?'Grouped by':id==='status'?'Attendance':id[0].toUpperCase()+id.slice(1),panel.querySelector('#report-'+id).selectedOptions[0].textContent]);
-   const bytes=await build({rows,groups,filters:labels}),name=`codesprout-attendance-${filters.month||'all-months'}-${filters.status||'all-statuses'}.pdf`,url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+   const bytes=await build({rows,groups,filters:labels}),name=`tivlumi-attendance-${filters.month||'all-months'}-${filters.status||'all-statuses'}.pdf`,url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
    const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);status.textContent=`PDF download started: ${name} (${rows.length} records).`;
   }catch(error){status.textContent='Could not create the PDF. Please try again.';}finally{button.disabled=false;}
  }

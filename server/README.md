@@ -1,6 +1,6 @@
 # Local database pilot
 
-Run `node server/server.cjs` from the CodeSprout project, or run `start-database-pilot.ps1`. Requires Node 24 with `node:sqlite`. Open http://127.0.0.1:4180. It binds only to loopback and rejects other Host values. Docker and external services are not used.
+Run `node server/server.cjs` from the Tivlumi project, or run `start-database-pilot.ps1`. Requires Node 24 with `node:sqlite`. Open http://127.0.0.1:4180. It binds only to loopback and rejects other Host values. Docker and external services are not used.
 
 The existing browser-storage demo stays at http://127.0.0.1:4174. **Its accounts, courses, schedules and reports are not automatically migrated.** The new pilot uses a separate database and clearly labeled sample accounts. This is the first backend migration slice, not a production launch.
 
@@ -25,7 +25,7 @@ These credentials are public test credentials, not production secrets. Do not pu
 - Random opaque session tokens; only SHA-256 token hashes are stored. HttpOnly and SameSite=Strict cookies, 8-hour absolute and 30-minute idle expiry, rotation on sign-in/membership switch, revocation on sign-out and membership disable.
 - CSRF tokens on authenticated mutations; exact Origin and JSON checks including login; strict Host checks; no CORS wildcard; bounded request bodies; login throttling and a password-hashing concurrency cap.
 - Curriculum access enforced on server lesson reads and submissions. Model solutions are omitted from student responses. Parents see saved work but cannot open lesson content or submit/review.
-- Immutable attempt records, server-side constrained Sprout command validation (no evaluation of user JavaScript), teacher reviews with optimistic concurrency, retained history when curriculum access pauses.
+- Immutable attempt records, server-side constrained Tivlumi command validation (no evaluation of user JavaScript), teacher reviews with optimistic concurrency, retained history when curriculum access pauses.
 - Audit records store actions and identifiers, not passwords or exercise text. Static routes are explicitly allowlisted; database files and legacy curriculum JavaScript are not served.
 
 Cookie `Secure` is deliberately absent for this HTTP loopback-only test. HTTPS with Secure cookies is required before any hosted use. A separate HTTPS startup mode is available for local production rehearsals as described below.
@@ -97,7 +97,7 @@ Creation is Platform Owner only, rate-limited, protected by CSRF and rechecks th
 
 ## Build a school course
 
-School Admin → Courses → Create course starts an unpublished draft. Manage course opens its title/publication settings and ordered lessons. Add each lesson with a title, goal, valid Sprout starter code and model solution; the server validates both programs. New lessons are appended; use Move up / Move down to save a different order. Unsubmitted lessons can be edited while the course is a draft. Lessons with any saved student work cannot be changed: add a new lesson for a revised exercise. Deletion, video uploads and advanced exercise types are not included in this slice.
+School Admin → Courses → Create course starts an unpublished draft. Manage course opens its title/publication settings and ordered lessons. Add each lesson with a title, goal, valid Tivlumi starter code and model solution; the server validates both programs. New lessons are appended; use Move up / Move down to save a different order. Unsubmitted lessons can be edited while the course is a draft. Lessons with any saved student work cannot be changed: add a new lesson for a revised exercise. Deletion, video uploads and advanced exercise types are not included in this slice.
 
 Publish using the Published checkbox and Save course. At least one lesson is required. Under Accounts → Edit assignments, enrol students in the course and assign both students and the course to teachers. Enrolled students can open published lessons and submit; assigned teachers review attempts in Activities, and linked parents see their children's work. The server omits model solutions from student responses. Returning a course to draft blocks new student access but retains saved attempts and feedback.
 
@@ -263,7 +263,7 @@ Use this option when the archive should be recoverable without the Windows profi
 
 Backup asks for a new passphrase twice using hidden input, takes a consistent online database copy and removes sign-in sessions from that copy. Use a long, unique passphrase (minimum 16 characters) and keep it separately in a password manager. There is no reset or recovery key. The command prints the local archive path under recovery/portable. Nothing is uploaded, copied off the machine, or scheduled. To protect against disk loss, copy the encrypted .sproutpack file to separately stored media yourself.
 
-To rehearse recovery, use a compatible CodeSprout installation and the restore command above with the archive's actual path. Enter the original passphrase. Restore verifies the archive authentication, database integrity, schema and references, then prints the path to a separate plaintext SQLite copy under recovery/restored. It does not replace the installation's active database. Keep that copy private. The same-profile Windows backup remains available through local-recovery.ps1; the formats are separate.
+To rehearse recovery, use a compatible Tivlumi installation and the restore command above with the archive's actual path. Enter the original passphrase. Restore verifies the archive authentication, database integrity, schema and references, then prints the path to a separate plaintext SQLite copy under recovery/restored. It does not replace the installation's active database. Keep that copy private. The same-profile Windows backup remains available through local-recovery.ps1; the formats are separate.
 
 Format v1: scrypt with a random 16-byte salt (N=131072, r=8, p=1), AES-256-GCM with a random 12-byte nonce and authenticated format header. The encrypted format is independent of the Windows profile. This in-memory pilot utility supports database copies up to 256 MiB and temporarily stages plaintext in the local recovery directory. Use a trusted device with sufficient memory, disk space and protected storage. Abrupt process or machine failure may leave staging files. Run node test-portable-recovery.cjs for a local transfer drill using synthetic data.
 
@@ -389,3 +389,35 @@ Run test-local-mail.cjs with local Playwright and Chrome available for browser c
 ## Hosted deployment preparation
 
 The Linux single-server deployment is documented in [deploy/README.md](../deploy/README.md). Set SPROUT_TRANSPORT=loopback-proxy only behind the supplied local Caddy proxy. SPROUT_PORT selects the internal loopback port; the public SPROUT_ORIGIN remains HTTPS. Direct TLS remains the default. Production now drains requests on SIGTERM/SIGINT, checks database availability in its health endpoint and sends HSTS. Run node server/test-deployment.cjs for the proxy and lifecycle checks.
+
+## Courses beyond programming (local platform)
+
+In Admin → Courses, create a draft or open Manage course. In Add a lesson, choose a lesson type. Assigned teachers can edit drafts through Manage lessons and request admin review as before. Publishing, student enrolment, teacher assignments, school isolation, calendars and reports use the existing controls.
+
+- Coding exercise: existing command playground and server-checked model solution. Existing lessons keep this type automatically.
+- Reading: plain-text content up to 30,000 characters; students acknowledge completion.
+- Video or audio: upload an MP4/WebM video or MP3/WAV/OGG audio file, up to 10 MB per lesson. A transcript or accessible lesson notes are required. Files are stored in the local SQLite database, included in database backups, and served only to authorized lesson viewers. No external streaming or email service is used. Students acknowledge completion; viewing time is not measured.
+- Multiple-choice quiz: one question with two to six unique choices per lesson. The correct answer is private and grading happens on the server. Add several quiz lessons for more questions.
+- Written assignment: students submit up to 4,000 characters and can revise/resubmit. Assigned teachers choose Request changes or Approve as complete when sending feedback. Only approved attempts count toward progress. The approval date determines the completion month; editing feedback does not move that date.
+
+Submitted work is immutable: lessons with attempts cannot be rewritten or changed to another type. Add a new lesson instead. Saved monthly snapshots remain frozen. Automatic course conversion, document uploads, assignment file attachments, rich-text editing, and multi-question quizzes are not part of this release.
+
+Run `node server/test-lesson-types.cjs` for the mixed-subject and school-isolation checks.
+
+## Import PDF and Word materials locally
+
+Admin → Courses → Import PDF / Word opens an upload and preview wizard. Upload a text-based PDF, .docx, or ZIP course pack (5 MB maximum), edit the course title and each extracted section, choose Reading, Written assignment, Coding exercise, or Quiz per section, split/combine/reorder/remove sections, and select Save course as draft. Embedded JPEG, PNG, GIF, and WebP images in Word documents are extracted, shown in the preview, and displayed with the saved lesson. A ZIP pack groups Word files by lesson folder and attaches matching Scratch `.sb3` files for download. Tivlumi does not execute or edit Scratch projects. No curriculum add-on is required. Publishing and assigning teachers/students remain separate actions. Assigned teachers can then edit the imported draft in the regular builder.
+
+The separate Scratch import database can be opened on port 4191 with `node server/scratch-import-pilot.cjs`. It uses only `server/data/scratch-import.sqlite` and stays bound to `127.0.0.1`.
+
+PDF pages become separate sections so page boundaries are visible during review. Single Word files use Heading 1–3 styles and outline levels as lesson boundaries; explicit page breaks stay marked within their section. ZIP lesson folders become one lesson per Word document, preserving internal headings as labels in the lesson text. Matching `.sb3` Scratch archives are validated as data and stored as lesson downloads. Embedded raster pictures are validated, stored within the school's local database, and served only to users who can open that lesson. Pictures are capped at 12 per Word file, 1 MB each, and 5 MB total across a course import; Scratch projects and pictures together are capped at 5 MB. Tables remain in their original position in the extracted flow and are flattened to text. Long sections split near paragraph boundaries when possible. Maximum: 100 PDF pages, 50 resulting lessons, 200,000 extracted characters, and 25 MB expanded package contents. Scanned PDFs require OCR elsewhere; encrypted PDFs and legacy .doc files are rejected. Equations, reading order, and layout may need manual review. No AI, external conversion service, or document macros are used.
+
+The original document is stored in the local SQLite database and can be downloaded from the course builder by authorized admins/assigned teachers. Students and other schools cannot download it. An upload preview is tied to the school and admin account, expires in one hour, and can be saved once. Expired uploads are removed on the next import or server start; starting another preview replaces that admin's previous preview. Original sources for saved courses remain with the course and are included in database backups.
+
+The importer requires Python 3.10+ and the pinned PDF dependency:
+
+```powershell
+python -m pip install -r server/requirements-import.txt
+```
+
+Set `TIVLUMI_PYTHON` to the interpreter containing that dependency. The local Windows development runtime is detected when available; otherwise the importer uses python (Windows) or python3. DOCX extraction uses Python's standard-library ZIP/XML tools. The worker runs without a shell, has a 20-second timeout, bounded upload/extraction sizes, and a two-worker concurrency limit. Run `node server/test-course-import.cjs` to verify extraction, drafts, permissions, downloads and replay prevention.

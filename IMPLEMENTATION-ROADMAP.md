@@ -12,8 +12,8 @@
 
 - School selector at sign-in and separate Platform Owner demo account.
 - Create school workspaces with an initial admin account; edit school name, package, extra teacher capacity, curriculum selection, and active/paused status.
-- Existing data copied into CodeSprout School; original keys retained as a recovery copy. Migration commits the school registry after all copies succeed and does not repeat after completion.
-- Willow Test School is intentionally empty and has admin@test-school.example. All demo passwords are codesprout. Platform Owner uses owner@example.com.
+- Existing data copied into Tivlumi School; original keys retained as a recovery copy. Migration commits the school registry after all copies succeed and does not repeat after completion.
+- Willow Test School is intentionally empty and has admin@test-school.example. The static demo password is tivlumi (the original password remains accepted for compatibility). Platform Owner uses owner@example.com.
 - Separate browser-storage namespace for every school, including accounts, directory, assignments, schedules, notifications, submissions, reviews, attendance, snapshots, drafts, and checklist notes.
 - Context switches sign out both previous and destination school sessions. Stale tabs cannot write into the previous school after a context switch. Storage notifications are translated only for the current school.
 - Capacity enforced on active student/teacher directory writes. Plan downgrades below existing use rejected. Pausing preserves data and blocks school sign-in.
@@ -31,7 +31,7 @@ This is a local simulation, NOT secure tenant isolation. Browser tools can read 
 - Re-enabling restores the original content. Submitted code, reviews, attendance and historical snapshots remain saved. Library provenance cannot be stripped through the normal save path.
 - No secure licensing is claimed: browser-local storage and shipped JavaScript remain inspectable. Production server enforcement is still required.
 - Verification: curriculum tests cover solutions, import roles, deduplication, pause/resume, redaction, saved history, own-course edits, provenance and failed-import rollback. School, ownership, individual-account, role and builder-reporting checks pass.
-- Browser check: Robot Rescue was imported in CodeSprout School as an unpublished draft for review. No student assignments or existing records were changed.
+- Browser check: Robot Rescue was imported in Tivlumi School as an unpublished draft for review. No student assignments or existing records were changed.
 
 ## Milestone 3 — identity and database (in progress)
 
@@ -81,7 +81,7 @@ Platform Owner can create a school, select its plan/extra teacher seats/curricul
 
 ### Database course authoring — implemented locally
 
-School Admins can create draft courses, add and edit Sprout coding lessons, and publish for enrolled students. Existing account assignments connect courses to students and teachers. Model solutions are validated server-side and withheld from students. Saved-submission lessons remain immutable; new lessons can be appended. Curriculum-pack editing and cross-school changes are blocked, stale saves rejected. Verified with 170 API checks. Teacher authoring, lesson reordering, media and versioned curriculum imports remain future migration work.
+School Admins can create draft courses, add and edit Tivlumi coding lessons, and publish for enrolled students. Existing account assignments connect courses to students and teachers. Model solutions are validated server-side and withheld from students. Saved-submission lessons remain immutable; new lessons can be appended. Curriculum-pack editing and cross-school changes are blocked, stale saves rejected. Verified with 170 API checks. Teacher authoring, lesson reordering, media and versioned curriculum imports remain future migration work.
 
 ### Assigned teacher authoring — implemented locally
 

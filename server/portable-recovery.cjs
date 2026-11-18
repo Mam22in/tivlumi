@@ -10,7 +10,7 @@ function seal(bytes,password){
  return Buffer.concat([header,cipher.update(bytes),cipher.final(),cipher.getAuthTag()]);}finally{key.fill(0);}
 }
 function open(bytes,password){
- const h=magic.length+28;if(bytes.length<=h+16||!bytes.subarray(0,magic.length).equals(magic))throw Error('Not a supported portable CodeSprout archive.');
+ const h=magic.length+28;if(bytes.length<=h+16||!bytes.subarray(0,magic.length).equals(magic))throw Error('Not a supported portable Tivlumi archive.');
  const key=derive(password,bytes.subarray(magic.length,h-12));
  try{const cipher=createDecipheriv('aes-256-gcm',key,bytes.subarray(h-12,h));cipher.setAAD(bytes.subarray(0,h));cipher.setAuthTag(bytes.subarray(-16));
  return Buffer.concat([cipher.update(bytes.subarray(h,-16)),cipher.final()]);}catch{throw Error('Incorrect passphrase or damaged archive.');}finally{key.fill(0);}
@@ -24,7 +24,7 @@ async function recover(action,password,archive,root=__dirname,production=false){
  function checkProduction(file){
   if(!production)return;
   const db=new (require('node:sqlite').DatabaseSync)(file,{readOnly:true});
-  try{if(db.prepare('PRAGMA application_id').get().application_id!==require('./production.cjs').applicationId)throw Error('This is not a CodeSprout production database.');}finally{db.close();}
+  try{if(db.prepare('PRAGMA application_id').get().application_id!==require('./production.cjs').applicationId)throw Error('This is not a Tivlumi production database.');}finally{db.close();}
  }
  const base=production?root:path.join(root,'recovery'),out=path.join(base,action==='Backup'?'portable':'restored');fs.mkdirSync(out,{recursive:true,mode:0o700});
  const tmp=fs.mkdtempSync(path.join(base,'portable-stage-')),stage=path.join(tmp,'copy.sqlite'),token=randomUUID();let plain;

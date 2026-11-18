@@ -50,7 +50,7 @@
 
  if(!check())return;
 
- function refresh(){const role=account();document.querySelectorAll('a[href]').forEach(a=>{const u=new URL(a.href,location.origin),p=normalize(u.pathname);if(a.textContent.trim()==='Learning space')a.setAttribute('href',home());else if(role&&u.origin===location.origin&&protectedPages.includes(p)&&!allowed(p))a.hidden=true;});const status=document.querySelector('#demo-session-status');const label=(Schools.current()?.name||'CodeSprout Platform')+' · '+labels[role]+' · '+(profile()?.name||'')+' · '+(profile()?.email||'');if(status&&status.textContent!==label)status.textContent=label;}
+ function refresh(){const role=account();document.querySelectorAll('a[href]').forEach(a=>{const u=new URL(a.href,location.origin),p=normalize(u.pathname);if(a.textContent.trim()==='Learning space')a.setAttribute('href',home());else if(role&&u.origin===location.origin&&protectedPages.includes(p)&&!allowed(p))a.hidden=true;});const status=document.querySelector('#demo-session-status');const label=(Schools.current()?.name||'Tivlumi Platform')+' · '+labels[role]+' · '+(profile()?.name||'')+' · '+(profile()?.email||'');if(status&&status.textContent!==label)status.textContent=label;}
 
  function setup(){if(learningPage){const role=account(),switcher=document.querySelector('.workspace-switch');if(switcher){switcher.innerHTML='<span>Your learning space</span><a href="'+home()+'" aria-current="page">'+labels[role]+'</a>';switcher.classList.add('account-navigation');}
 
