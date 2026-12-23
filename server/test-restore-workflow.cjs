@@ -23,7 +23,7 @@ module.exports=async function drill({dir,file,env,origin,app,browser,first,secon
  const parent=await api(second.page,'/members',{role:'parent',name:'River Reed',email:'river@example.test',studentIds:[child]});
  source.prepare('INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?)').run('garden-attempt',school,child,'lamp',1,'say("Light")',1,month+'-10T12:00:00Z');
  async function signIn(email,pass){
-  const page=await browser.newPage({ignoreHTTPSErrors:true});page.setDefaultTimeout(12000);await page.goto(origin);
+  const page=await browser.newPage({ignoreHTTPSErrors:true});await page.addInitScript(()=>localStorage.setItem('tivlumi-language','en'));page.setDefaultTimeout(12000);await page.goto(origin);
   await page.locator('#email').fill(email);await page.locator('#password').fill(pass);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();return page;
  }
@@ -67,7 +67,7 @@ module.exports=async function drill({dir,file,env,origin,app,browser,first,secon
  const {app:restored}=await require(path.join(server,'production.cjs')).prepare(settings);
  try{
   await new Promise(ok=>restored.server.listen(Number(new URL(origin).port),'127.0.0.1',ok));
-  const stale=await browser.newPage({ignoreHTTPSErrors:true});await stale.context().addCookies(oldCookie);await stale.goto(origin);
+  const stale=await browser.newPage({ignoreHTTPSErrors:true});await stale.addInitScript(()=>localStorage.setItem('tivlumi-language','en'));await stale.context().addCookies(oldCookie);await stale.goto(origin);
   assert.equal(await stale.evaluate(async()=>(await fetch('/api/me')).status),401);await stale.close();
   await delay(30500-Date.now()%30000);
   for(const [email,pass,key,role] of [[owner,password,first.setupKey,'Platform Owner'],[admin,adminPassword,second.setupKey,'School Admin']]){

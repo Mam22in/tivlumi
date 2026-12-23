@@ -59,7 +59,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
  }
  const previousDate=new Date(month+'-01T12:00:00Z');previousDate.setUTCMonth(previousDate.getUTCMonth()-1);const previousMonth=previousDate.toISOString().slice(0,7);
  for(const t of teams)await req(t.parent,'/progress-snapshots',{child:'alex',month:previousMonth,timeZone:'UTC'},201);
- await cmd('Page.enable');
+ await cmd('Page.enable');await cmd('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('tivlumi-language','en')"});
  await cmd('Page.setDownloadBehavior',{behavior:'allow',downloadPath:output});
  for(const t of teams){await cmd('Network.clearBrowserCookies');const cookie=t.parent.cookie.split('=');await cmd('Network.setCookie',{name:cookie[0],value:cookie[1],url:base,path:'/api',httpOnly:true});await cmd('Page.navigate',{url:base});await delay(250);
  if(await evalPage('Boolean(document.querySelector('+JSON.stringify('#sample')+'))')){await evalPage('document.querySelector('+JSON.stringify('#sample')+').value='+JSON.stringify('parent@'+t.school+'.test'));await click('#fill');await click('#login button[type=submit]');} await click('[data-section="reports"]');await click('[data-report="progress"]');await click('[data-snapshot="'+month+'"]');

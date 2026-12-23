@@ -24,14 +24,14 @@ const {chromium}=require('playwright');
   await req(admin,'/local-inbox',{fail:false});
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--disable-sync','--disable-extensions','--disable-background-networking','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   const context=await browser.newContext();await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-  const page=await context.newPage();page.setDefaultTimeout(10000);await page.goto(origin);
+  await context.addInitScript(()=>localStorage.setItem('tivlumi-language','en'));const page=await context.newPage();page.setDefaultTimeout(10000);await page.goto(origin);
   await page.locator('#email').fill('admin@sprout.test');await page.locator('#password').fill('LocalSprout!2026');await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.locator('[data-section="inbox"]').click();await page.getByRole('button',{name:'Retry delivery'}).click();
   await page.getByRole('link',{name:'Open account link'}).waitFor();
   message=(await messages())[0];assert.equal(message.attempts,3);assert.equal(message.expiresAt,invite.expiresAt);assert.equal(message.url,origin+'/access#'+invite.token);
   await req(admin,'/local-inbox/retry',{id:message.id});assert.equal((await messages())[0].attempts,3);
   assert(message.text.includes('New Parent')&&message.subject.includes('Tivlumi'));
-  const account=await browser.newPage();account.setDefaultTimeout(10000);
+  const account=await browser.newPage();await account.addInitScript(()=>localStorage.setItem('tivlumi-language','en'));account.setDefaultTimeout(10000);
   await account.goto(message.url);
   await account.locator('input[type=password]').first().fill('New parent password 123!');
   // The form has password and confirmation fields.

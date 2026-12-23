@@ -404,6 +404,12 @@ Submitted work is immutable: lessons with attempts cannot be rewritten or change
 
 Run `node server/test-lesson-types.cjs` for the mixed-subject and school-isolation checks.
 
+## Languages
+
+The sign-in, password and classroom pages are available in French, Arabic and English. The picker is in the page header and is shared with the school office. Until a person chooses, pages use French, then the language set in the school's office settings.
+
+Write page text in English inside `` Tr`…` `` or `Tr('…')` and add the French and Arabic wording to `server/public/app-text.js`. Values such as names are placed after translation and never change. Run `node server/test-language.cjs`: it fails when a text has no translation.
+
 ## Import PDF and Word materials locally
 
 Admin → Courses → Import PDF / Word opens an upload and preview wizard. Upload a text-based PDF, .docx, or ZIP course pack (5 MB maximum), edit the course title and each extracted section, choose Reading, Written assignment, Coding exercise, or Quiz per section, split/combine/reorder/remove sections, and select Save course as draft. Embedded JPEG, PNG, GIF, and WebP images in Word documents are extracted, shown in the preview, and displayed with the saved lesson. A ZIP pack groups Word files by lesson folder and attaches matching Scratch `.sb3` files for download. Tivlumi does not execute or edit Scratch projects. No curriculum add-on is required. Publishing and assigning teachers/students remain separate actions. Assigned teachers can then edit the imported draft in the regular builder.

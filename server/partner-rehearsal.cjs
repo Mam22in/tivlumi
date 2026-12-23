@@ -23,7 +23,7 @@ module.exports=async function rehearse({req,owner,store,cmd,click,evalPage,delay
   store.db.prepare('UPDATE scheduled_lessons SET starts_at=?,ends_at=? WHERE school_id=? AND id=?').run(new Date(now-3600000).toISOString(),new Date(now-60000).toISOString(),creds.id,slot.id);
   const attempt=async code=>req(student,'/lessons/'+lesson+'/attempts',{code},201);
   await req(admin,'/calendar',{lessonId:lesson,teacherId:teacher.id,studentIds:[child],startsAt:new Date(now+86400000).toISOString(),endsAt:new Date(now+90000000).toISOString()},201);
-  const enter=async c=>{await cmd('Network.clearBrowserCookies');const [name,value]=c.cookie.split('=');await cmd('Network.setCookie',{name,value,url:base,path:'/api',httpOnly:true});await cmd('Page.navigate',{url:base});await delay(300);};
+  await cmd('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('tivlumi-language','en')"});const enter=async c=>{await cmd('Network.clearBrowserCookies');const [name,value]=c.cookie.split('=');await cmd('Network.setCookie',{name,value,url:base,path:'/api',httpOnly:true});await cmd('Page.navigate',{url:base});await delay(300);};
   const wait=async exp=>{for(let i=0;i<80;i++){if(await evalPage(exp))return;await delay(100);}throw Error('Expected '+exp);};
   await enter(student);await wait("document.querySelector('#student-learn')?.textContent==='Start lesson'");await click('#student-learn');await wait("!!document.querySelector('#exercise')");
   await evalPage("document.querySelector('.close').click()");

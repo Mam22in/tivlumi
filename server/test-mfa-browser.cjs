@@ -45,7 +45,7 @@ document.querySelector('button').onclick=async()=>{
   assert.equal(await generate(),'287082');
   async function exercise(email,pass,role){
    const context=await browser.newContext({ignoreHTTPSErrors:true});await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
-   const page=await context.newPage();page.setDefaultTimeout(10000);await page.goto(origin);
+   await context.addInitScript(()=>localStorage.setItem('tivlumi-language','en'));const page=await context.newPage();page.setDefaultTimeout(10000);await page.goto(origin);
    async function signIn(){await page.locator('#email').fill(email);await page.locator('#password').fill(pass);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('#factor').waitFor();}
    async function verify(code){await page.locator('#factor').fill(code);await page.getByRole('button',{name:'Verify',exact:true}).click();}
    async function dashboard(){await page.locator('#logout').waitFor();assert((await page.locator('.pilot-session').innerText()).includes(role));}
