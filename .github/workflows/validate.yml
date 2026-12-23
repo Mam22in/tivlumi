@@ -18,6 +18,7 @@ jobs:
         env:
           TIVLUMI_PYTHON: .import-venv/bin/python
       - run: node server/test.cjs
+      - run: node server/test-office.cjs
       - run: node server/test-lesson-types.cjs
       - run: node server/test-production.cjs
       - run: node server/test-deployment.cjs

@@ -12,6 +12,10 @@ node server/server.cjs
 
 Open http://127.0.0.1:4180/. Sample accounts and detailed setup, security boundaries, backup and recovery instructions are in [server/README.md](server/README.md).
 
+## School office
+
+Same server and accounts, at http://127.0.0.1:4180/office. Admissions, student files, fees, payments, attendance, marks, report cards, payroll, staff and school services in French, Arabic and English, with features switched on or off per school, campus, role and person. See [SCHOOL-OFFICE.md](SCHOOL-OFFICE.md).
+
 ## Run the disposable school trial
 
 ```powershell
@@ -34,6 +38,7 @@ Open http://127.0.0.1:4174/. This older prototype uses browser storage independe
 
 ```powershell
 node server/test.cjs
+node server/test-office.cjs
 ```
 
 Additional targeted tests live in `server/test-*.cjs`. Browser tests require Playwright and Chrome; some recovery tests require Windows PowerShell. See the server README for details.

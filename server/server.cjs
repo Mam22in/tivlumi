@@ -9,9 +9,10 @@ const cookie=req=>{const value=(req.headers.cookie||'').split(';').map(x=>x.trim
 function createApp(filename, production){
  const store=createStore(filename,{localInbox:!production||production.localInbox}),buckets=new Map();let inflight=0;
  const imports=require('./course-import.cjs').createImports(store);
+ const office=require('./office/api.cjs').createOffice(store);
  const mfa=production?require('./mfa.cjs').createMfa(store.db,production.mfaKey):null;
  function rate(key,max){const now=Date.now();if(buckets.size>2000)for(const [k,b]of buckets)if(b.until<now)buckets.delete(k);const b=buckets.get(key)||{count:0,until:now+15*60*1000};if(b.until<now){b.count=0;b.until=now+15*60*1000;}b.count++;buckets.set(key,b);if(b.count>max)throw new ApiError(429,'Too many attempts. Try again in 15 minutes.');}
- const assets={'/course-import.js':['public/course-import.js','text/javascript; charset=utf-8'],'/lesson-types.js':['public/lesson-types.js','text/javascript; charset=utf-8'],'/assets/brand/fredoka.ttf':['public/fonts/fredoka.ttf','font/ttf'],'/assets/brand/nunito.ttf':['public/fonts/nunito.ttf','font/ttf'],'/assets/brand/tiv.svg':['../dist/assets/brand/tiv.svg','image/svg+xml'],'/assets/brand/little-explorer.svg':['../dist/assets/brand/little-explorer.svg','image/svg+xml'],'/assets/brand/tivlumi.css':['../dist/assets/brand/tivlumi.css','text/css; charset=utf-8'],'/fonts/fredoka.ttf':['public/fonts/fredoka.ttf','font/ttf'],'/fonts/nunito.ttf':['public/fonts/nunito.ttf','font/ttf'],'/access':['public/access.html','text/html; charset=utf-8'],'/access.js':['public/access.js','text/javascript; charset=utf-8'],'/curriculum.js':['public/curriculum.js','text/javascript; charset=utf-8'],'/progress.js':['public/progress.js','text/javascript; charset=utf-8'],'/attendance-pdf.js':['../dist/assets/attendance-pdf.js','text/javascript; charset=utf-8'],'/reports.js':['public/reports.js','text/javascript; charset=utf-8'],'/pdf-lib.js':['../dist/assets/vendor/pdf-lib.min.js','text/javascript; charset=utf-8'],'/':['public/index.html','text/html; charset=utf-8'],'/app.js':['public/app.js','text/javascript; charset=utf-8'],'/app.css':['public/app.css','text/css; charset=utf-8'],'/site.css':['../dist/assets/site.css','text/css; charset=utf-8'],'/platform.css':['../dist/assets/platform.css','text/css; charset=utf-8']};
+ const assets={'/office':['public/office.html','text/html; charset=utf-8'],'/office.js':['public/office.js','text/javascript; charset=utf-8'],'/office-text.js':['public/office-text.js','text/javascript; charset=utf-8'],'/office.css':['public/office.css','text/css; charset=utf-8'],'/sw.js':['public/sw.js','text/javascript; charset=utf-8'],'/office.webmanifest':['public/office.webmanifest','application/manifest+json'],'/course-import.js':['public/course-import.js','text/javascript; charset=utf-8'],'/lesson-types.js':['public/lesson-types.js','text/javascript; charset=utf-8'],'/assets/brand/fredoka.ttf':['public/fonts/fredoka.ttf','font/ttf'],'/assets/brand/nunito.ttf':['public/fonts/nunito.ttf','font/ttf'],'/assets/brand/tiv.svg':['../dist/assets/brand/tiv.svg','image/svg+xml'],'/assets/brand/little-explorer.svg':['../dist/assets/brand/little-explorer.svg','image/svg+xml'],'/assets/brand/tivlumi.css':['../dist/assets/brand/tivlumi.css','text/css; charset=utf-8'],'/fonts/fredoka.ttf':['public/fonts/fredoka.ttf','font/ttf'],'/fonts/nunito.ttf':['public/fonts/nunito.ttf','font/ttf'],'/access':['public/access.html','text/html; charset=utf-8'],'/access.js':['public/access.js','text/javascript; charset=utf-8'],'/curriculum.js':['public/curriculum.js','text/javascript; charset=utf-8'],'/progress.js':['public/progress.js','text/javascript; charset=utf-8'],'/attendance-pdf.js':['../dist/assets/attendance-pdf.js','text/javascript; charset=utf-8'],'/reports.js':['public/reports.js','text/javascript; charset=utf-8'],'/pdf-lib.js':['../dist/assets/vendor/pdf-lib.min.js','text/javascript; charset=utf-8'],'/':['public/index.html','text/html; charset=utf-8'],'/app.js':['public/app.js','text/javascript; charset=utf-8'],'/app.css':['public/app.css','text/css; charset=utf-8'],'/site.css':['../dist/assets/site.css','text/css; charset=utf-8'],'/platform.css':['../dist/assets/platform.css','text/css; charset=utf-8']};
  const server=production?.https?require('node:https').createServer(production.https):http.createServer();
  server.on('request',async(req,res)=>{
   const clientAddress=production?.transport==='loopback-proxy'?req.headers['x-sprout-client-ip']:req.socket.remoteAddress;
@@ -19,7 +20,7 @@ function createApp(filename, production){
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
   const setCookie=token=>res.setHeader('Set-Cookie',COOKIE+'='+token+'; Path=/api; HttpOnly; SameSite=Strict; Max-Age='+(token?28800:0)+(production?'; Secure':''));
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
   try{
    if(production?.transport==='loopback-proxy'&&(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||req.headers['x-forwarded-proto']!=='https'||!require('node:net').isIP(clientAddress||'')))throw new ApiError(403,'HTTPS proxy required.');
    if(production)res.setHeader('Strict-Transport-Security','max-age=31536000');
@@ -33,7 +34,8 @@ function createApp(filename, production){
     if(req.method!=='POST')throw new ApiError(405,'Method not supported.');
     if(req.headers.origin!==origin)throw new ApiError(403,'Request origin rejected.');
     if((req.headers['content-type']||'').split(';')[0]!=='application/json')throw new ApiError(415,'Use a JSON request.');
-    const uploadPath=pathname.match(/^\/api\/courses\/([a-z0-9-]+)\/lessons$/),limit=uploadPath?15*1024*1024:pathname==='/api/course-imports/preview'||pathname==='/api/course-imports/commit'?8*1024*1024:16384;
+    const uploadPath=pathname.match(/^\/api\/courses\/([a-z0-9-]+)\/lessons$/),limit=uploadPath?15*1024*1024:pathname==='/api/course-imports/preview'||pathname==='/api/course-imports/commit'?8*1024*1024:pathname==='/api/office/files'?4.5*1024*1024:/^\/api\/office\/import\/\w+$/.test(pathname)?4*1024*1024:/^\/api\/office\/(roll|marks|promote|settings|records\/\w+(\/[\w-]+)?)$/.test(pathname)?256*1024:16384;
+    if(limit===4.5*1024*1024||limit===4*1024*1024){const sender=store.authenticate(cookie(req));if(['parent','student'].includes(sender.role))throw new ApiError(403,'School office access required.');if(mfa?.required(sender)&&!mfa.verified(sender))throw new ApiError(401,'Complete two-step sign-in.');}
     if(pathname.startsWith('/api/course-imports/')){const importer=store.authenticate(cookie(req));if(importer.role!=='admin')throw new ApiError(403,'School admin access required.');if(mfa?.required(importer)&&!mfa.verified(importer))throw new ApiError(401,'Complete two-step sign-in.');}
     if(uploadPath){const uploader=store.authenticate(cookie(req));if(mfa?.required(uploader)&&!mfa.verified(uploader))throw new ApiError(401,'Complete two-step sign-in.');store.courseBuilder(uploader,uploadPath[1]);}
     if(Number(req.headers['content-length']||0)>limit)throw new ApiError(413,'Request is too large.');
@@ -57,6 +59,13 @@ function createApp(filename, production){
    if(mfa?.required(actor)&&!mfa.verified(actor))throw new ApiError(401,'Complete two-step sign-in.');
 
    if(req.method==='POST'&&body.csrf!==actor.csrf)throw new ApiError(403,'Your session changed. Refresh and try again.');
+   if(pathname==='/api/office'||pathname.startsWith('/api/office/')){
+    if(req.method==='POST')rate('office:'+actor.user_id,3000);
+    const lang={en:0,fr:1,ar:2}[url.searchParams.get('lang')]??0,result=office.handle(actor,req.method,pathname.slice(11),Object.fromEntries(url.searchParams),body,lang);
+    if(result.raw){res.writeHead(200,{'Content-Type':result.type,'Content-Length':result.raw.length,'Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(result.name)});res.end(result.raw);return;}
+    send(200,result);return;
+   }
+   if(/^\/api\/(courses|lessons|curriculum|course-imports|attempts)(\/|$)/.test(pathname)&&!office.learningAllowed(actor))throw new ApiError(403,'Courses are switched off for this school.');
    if(pathname==='/api/local-inbox'){
     if(req.method==='POST')store.mail.configure(actor,body.fail);
     send(200,store.mail.list(actor,origin));return;
@@ -120,7 +129,7 @@ function createApp(filename, production){
   server.on('listening',()=>{tick();timer=setInterval(tick,5000);timer.unref();});
   server.on('close',()=>clearInterval(timer));
  }
- return {server,store};
+ return {server,store,office};
 }
 if(require.main===module && process.env.NODE_ENV==='production'){
  require('./production.cjs').prepare(process.env).then(({app,config})=>{
