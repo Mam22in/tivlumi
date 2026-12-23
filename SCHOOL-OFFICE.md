@@ -17,6 +17,8 @@ Open http://127.0.0.1:4180/office. The Today screen gives a new school its setup
 3. **Role**: each role has a starting set of permissions (secretary, accountant, cashier, HR, supervisor, nurse, librarian, operations, reception, teacher, parent, student).
 4. **Person**: any single permission can differ for one account.
 
+A school can also create its own roles under *Staff accounts and access*: name it, copy an existing role or start with no access, then set each permission. Created roles belong to that school only. A role still given to someone cannot be deleted.
+
 Levels are no access, view, add and edit, and full (cancel, approve, archive). The server enforces them. Switching off keeps the data.
 
 ## When a school asks for something missing

@@ -14,7 +14,7 @@ function createOffice(store){
   const x=access(a),features=e.schoolFeatures(a.school_id),family=['parent','student'].includes(a.role),visible=features.filter(f=>a.role==='admin'||(!family&&x.levels[f.key]));
   const cfg=settings(a.school_id);if(a.role!=='admin'&&!has(x,'payroll'))delete cfg.payroll;
   const entities={};if(!family)for(const f of visible)for(const id of f.entities)if(x.levels[f.key])entities[id]=e.definition(a.school_id,id);
-  return {role:a.role,name:a.name,school:a.school_name,csrf:a.csrf,scope:a.school_id+':'+a.member_id,today:today(a.school_id),settings:cfg,levels:x.levels,switches:a.role==='admin'?x.switches:undefined,preset:x.preset,campus:x.campus,catalog:{groups:catalog.groups,features:visible,entities,options:catalog.options,countries:catalog.countries,presets:a.role==='admin'?catalog.presets:undefined,teacherLevels:a.role==='admin'?catalog.teacherLevels:undefined}};
+  return {role:a.role,name:a.name,school:a.school_name,csrf:a.csrf,scope:a.school_id+':'+a.member_id,today:today(a.school_id),settings:cfg,levels:x.levels,switches:a.role==='admin'?x.switches:undefined,preset:x.preset,campus:x.campus,catalog:{groups:catalog.groups,features:visible,entities,options:catalog.options,countries:catalog.countries,presets:a.role==='admin'?e.roles(a.school_id):undefined,teacherLevels:a.role==='admin'?catalog.teacherLevels:undefined}};
  }
  // Only the figures this person may see.
  function summary(a){
@@ -74,7 +74,7 @@ function createOffice(store){
   '/roll':(a,q)=>aca.readRoll(a,q),'/absences':(a,q)=>aca.absences(a,q.date),'/gradebook':(a,q)=>aca.gradebook(a,q),'/reportcards':(a,q)=>aca.reportCards(a,q),'/annual':(a,q)=>aca.annual(a,q),'/payroll':(a,q)=>pay.read(a,q),
  };
  const post_={
-  '/settings':(a,b)=>e.saveSettings(a,b),'/features':(a,b)=>e.setRule(a,b),'/customise':(a,b)=>e.customise(a,b),'/staff':(a,b)=>e.setStaff(a,b),'/files':(a,b)=>e.addFile(a,b),
+  '/settings':(a,b)=>e.saveSettings(a,b),'/features':(a,b)=>e.setRule(a,b),'/customise':(a,b)=>e.customise(a,b),'/staff':(a,b)=>e.setStaff(a,b),'/roles':(a,b)=>e.saveRole(a,b),'/files':(a,b)=>e.addFile(a,b),
   '/invoices':(a,b)=>fin.createInvoice(a,b),'/invoices/bulk':(a,b)=>fin.bulkInvoice(a,b),'/payments':(a,b)=>fin.pay(a,b),'/roll':(a,b)=>aca.saveRoll(a,b),'/assessments':(a,b)=>aca.saveAssessment(a,b),'/marks':(a,b)=>aca.saveMarks(a,b),'/comments':(a,b)=>aca.comment(a,b),'/publish':(a,b)=>aca.publish(a,b),'/promote':(a,b)=>aca.promote(a,b),
   '/payroll/calculate':(a,b)=>pay.calculate(a,b),'/payroll/approve':(a,b)=>pay.approve(a,b),'/messages/prepare':(a,b)=>prepareMessages(a,b),'/certificates/issue':(a,b)=>certificate(a,b),
  };

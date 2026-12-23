@@ -107,7 +107,7 @@ function createEngine(store){
   if(level!==null&&(!Number.isInteger(level)||level<0||level>max))fail(400,'Choose a valid access level.|Choisissez un niveau d’accès valide.|اختر مستوى وصول صحيحا.');
   if(f.locked&&['owner','school','campus'].includes(scope))fail(400,'This core feature is always on.|Cette fonctionnalité de base est toujours active.|هذه ميزة أساسية تبقى مفعلة دائما.');
   if(scope==='campus'&&!get(school,'campus',scopeId))fail(404,MISSING);
-  if(scope==='role'&&!['teacher','parent','student',...Object.keys(catalog.presets)].includes(scopeId))fail(400,'Choose a role.|Choisissez un rôle.|اختر الدور.');
+  if(scope==='role'&&!['teacher','parent','student'].includes(scopeId)&&!Object.hasOwn(roles(school),scopeId))fail(400,'Choose a role.|Choisissez un rôle.|اختر الدور.');
   if(scope==='member'&&!one("SELECT 1 x FROM memberships WHERE school_id=? AND id=? AND role IN ('teacher','staff')",school,scopeId))fail(404,MISSING);
   const id=['owner','school'].includes(scope)?'':scopeId;
   transaction(()=>{if(level===null)run('DELETE FROM suite_rules WHERE school_id=? AND scope=? AND scope_id=? AND feature=?',school,scope,id,feature);else run('INSERT INTO suite_rules VALUES(?,?,?,?,?) ON CONFLICT(school_id,scope,scope_id,feature) DO UPDATE SET level=excluded.level',school,scope,id,feature,level);audit({...a,school_id:school},'feature-'+scope,feature+':'+id+':'+level);});
@@ -364,10 +364,32 @@ function createEngine(store){
  }
 
  // ---------- sub-accounts ----------
+ // Built-in staff roles plus the ones this school created. A created role starts from nothing: only its own rules give access.
+ function roles(school){return {...catalog.presets,...Object.fromEntries(all('SELECT id,labels FROM suite_roles WHERE school_id=? ORDER BY rowid',school).map(r=>[r.id,{labels:JSON.parse(r.labels),levels:{},custom:true}]))};}
+ function saveRole(a,input){
+  if(a.role!=='admin')fail(403,DENIED);const school=a.school_id;
+  return transaction(()=>{
+   const known=roles(school),id=String(input.id||'');if(id&&!(Object.hasOwn(known,id)&&known[id].custom))fail(404,MISSING);
+   if(input.remove){
+    if(!id)fail(404,MISSING);const n=one('SELECT COUNT(*) n FROM suite_staff WHERE school_id=? AND preset=?',school,id).n;
+    if(n)fail(409,`This role is still given to ${n} account(s). Give them another role, then delete it.|Ce rôle est encore attribué à ${n} compte(s). Attribuez-leur un autre rôle, puis supprimez-le.|هذا الدور ما زال مسندا إلى ${n} من الحسابات. أسند إليها دورا آخر ثم احذفه.`);
+    run("DELETE FROM suite_rules WHERE school_id=? AND scope='role' AND scope_id=?",school,id);run('DELETE FROM suite_roles WHERE school_id=? AND id=?',school,id);audit(a,'delete-role',id);return {ok:true};
+   }
+   const labels=labels3(input.labels),reserved=[['Teacher','Enseignant','الأستاذ'],['Parent','Parent','الولي'],['Student','Élève','التلميذ'],['School Admin','Administrateur','المدير']],taken=new Set([...reserved,...Object.entries(known).filter(([k])=>k!==id).map(([,r])=>r.labels)].flat().filter(Boolean).map(x=>x.toLocaleLowerCase()));
+   if(labels.some(x=>x&&taken.has(x.toLocaleLowerCase())))fail(409,'Another role already has this name. Choose a different name.|Un autre rôle porte déjà ce nom. Choisissez un autre nom.|يوجد دور آخر بهذا الاسم. اختر اسما مختلفا.');
+   if(id){run('UPDATE suite_roles SET labels=? WHERE school_id=? AND id=?',JSON.stringify(labels),school,id);audit(a,'rename-role',id);return {id};}
+   if(Object.values(known).filter(r=>r.custom).length>=60)fail(409,'You can create up to 60 roles.|60 rôles maximum.|60 دورا كحد أقصى.');
+   const from=String(input.from||'');if(from&&!Object.hasOwn(known,from))fail(400,'Choose a role to copy.|Choisissez un rôle à copier.|اختر دورا لنسخه.');
+   const next='r_'+randomUUID().replaceAll('-','').slice(0,12);run('INSERT INTO suite_roles VALUES(?,?,?)',school,next,JSON.stringify(labels));
+   // Copy what the chosen role can do today, including the school's own changes to it.
+   if(from){const r=rules(school);for(const f of schoolFeatures(school)){const level=r.get('role|'+from+'|'+f.key)??known[from].levels[f.key]??0;if(level)run("INSERT INTO suite_rules VALUES(?,'role',?,?,?)",school,next,f.key,level);}}
+   audit(a,'create-role',next+(from?' from '+from:''));return {id:next};
+  });
+ }
  function people(a){if(a.role!=='admin')fail(403,DENIED);return {members:all("SELECT m.id,m.role,m.active,u.name,u.email,COALESCE(s.preset,'') preset,COALESCE(s.campus_id,'') campus FROM memberships m JOIN users u ON u.id=m.user_id LEFT JOIN suite_staff s ON s.school_id=m.school_id AND s.member_id=m.id WHERE m.school_id=? AND m.role IN ('teacher','staff') ORDER BY u.name",a.school_id),rules:all('SELECT scope,scope_id,feature,level FROM suite_rules WHERE school_id=?',a.school_id)};}
  function setStaff(a,input){
   if(a.role!=='admin')fail(403,DENIED);const m=one("SELECT * FROM memberships WHERE school_id=? AND id=? AND role IN ('teacher','staff')",a.school_id,String(input.id));if(!m)fail(404,MISSING);
-  const preset=m.role==='staff'?String(input.preset||''):'';if(m.role==='staff'&&preset&&!Object.hasOwn(catalog.presets,preset))fail(400,'Choose a role.|Choisissez un rôle.|اختر الدور.');
+  const preset=m.role==='staff'?String(input.preset||''):'';if(m.role==='staff'&&preset&&!Object.hasOwn(roles(a.school_id),preset))fail(400,'Choose a role.|Choisissez un rôle.|اختر الدور.');
   const campus=String(input.campus||'');if(campus&&!get(a.school_id,'campus',campus))fail(404,MISSING);
   transaction(()=>{run('INSERT INTO suite_staff VALUES(?,?,?,?) ON CONFLICT(school_id,member_id) DO UPDATE SET preset=excluded.preset,campus_id=excluded.campus_id',a.school_id,m.id,preset,campus);audit(a,'staff-access',m.id);});return {ok:true};
  }
@@ -376,6 +398,6 @@ function createEngine(store){
   if(requestId===undefined)return fn();if(typeof requestId!=='string'||!/^[a-zA-Z0-9-]{8,64}$/.test(requestId))fail(400,'Check the form.|Vérifiez le formulaire.|تحقق من الاستمارة.');
   return transaction(()=>{const old=one('SELECT result FROM suite_requests WHERE school_id=? AND user_id=? AND request_id=?',a.school_id,a.user_id,requestId);if(old)return JSON.parse(old.result);const result=fn();run('INSERT INTO suite_requests VALUES(?,?,?,?,?)',a.school_id,requestId,a.user_id,JSON.stringify(result),now());return result;});
  }
- return {db,store,all,one,run,now,today,transaction,audit,settings,saveSettings,nextNumber,schoolFeatures,switches,access,need,setRule,definition,get,rows,label,scope,scoped,visible,save,archive,list,detail,lookup,addFile,file,importRows,exportCsv,csv,customise,people,setStaff,once,write};
+ return {db,store,all,one,run,now,today,transaction,audit,settings,saveSettings,nextNumber,schoolFeatures,switches,access,need,setRule,definition,get,rows,label,scope,scoped,visible,save,archive,list,detail,lookup,addFile,file,importRows,exportCsv,csv,customise,roles,saveRole,people,setStaff,once,write};
 }
 module.exports={createEngine,OfficeError,fail,parseMoney,isDate,isTime,isMonth,DENIED,OFF,MISSING};

@@ -2,6 +2,8 @@ CREATE TABLE IF NOT EXISTS suite_settings(school_id TEXT PRIMARY KEY REFERENCES 
 -- scope: owner (platform allows it), school (school uses it), campus, role, member. Level 0 = off; school/owner/campus use 0/1; role/member use 0-3.
 CREATE TABLE IF NOT EXISTS suite_rules(school_id TEXT NOT NULL REFERENCES schools(id),scope TEXT NOT NULL CHECK(scope IN ('owner','school','campus','role','member')),scope_id TEXT NOT NULL DEFAULT '',feature TEXT NOT NULL,level INTEGER NOT NULL CHECK(level BETWEEN 0 AND 3),PRIMARY KEY(school_id,scope,scope_id,feature));
 CREATE TABLE IF NOT EXISTS suite_staff(school_id TEXT NOT NULL,member_id TEXT NOT NULL,preset TEXT NOT NULL DEFAULT '',campus_id TEXT NOT NULL DEFAULT '',PRIMARY KEY(school_id,member_id),FOREIGN KEY(school_id,member_id) REFERENCES memberships(school_id,id));
+-- Roles a school creates itself. Their permissions are ordinary 'role' rules in suite_rules.
+CREATE TABLE IF NOT EXISTS suite_roles(school_id TEXT NOT NULL REFERENCES schools(id),id TEXT NOT NULL,labels TEXT NOT NULL,PRIMARY KEY(school_id,id));
 CREATE TABLE IF NOT EXISTS suite_records(school_id TEXT NOT NULL REFERENCES schools(id),entity TEXT NOT NULL,id TEXT NOT NULL,data TEXT NOT NULL,version INTEGER NOT NULL DEFAULT 1,archived INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL,PRIMARY KEY(school_id,entity,id));
 CREATE TABLE IF NOT EXISTS suite_history(id INTEGER PRIMARY KEY,school_id TEXT NOT NULL,entity TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL,data TEXT NOT NULL,action TEXT NOT NULL,actor_id TEXT NOT NULL,created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS suite_history_record ON suite_history(school_id,entity,record_id,id);

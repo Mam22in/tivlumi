@@ -235,6 +235,18 @@ lv1|View|Consulter|اطلاع
 lv2|Add and edit|Ajouter et modifier|إضافة وتعديل
 lv3|Full, with approvals|Complet, avec validation|كامل مع الاعتماد
 rolePerms|Permissions by role|Permissions par rôle|الصلاحيات حسب الدور
+newRole|Create a role|Créer un rôle|إنشاء دور
+roleNote|Choose a role to see or change what it can do. Create your own when none fits.|Choisissez un rôle pour voir ou modifier ses permissions. Créez le vôtre si aucun ne convient.|اختر دورا لعرض صلاحياته أو تعديلها. أنشئ دورك الخاص إذا لم يناسبك أي منها.
+roleNameNote|One name is enough. Add the others if your staff use several languages.|Un seul nom suffit. Ajoutez les autres si votre personnel utilise plusieurs langues.|يكفي اسم واحد. أضف الباقي إذا كان موظفوك يستعملون عدة لغات.
+copyFrom|Copy permissions from|Copier les permissions de|نسخ الصلاحيات من
+startEmpty|Start with no access|Commencer sans aucun accès|البدء دون أي صلاحية
+roleCreated|Role created. Now choose what it can do.|Rôle créé. Choisissez maintenant ses permissions.|تم إنشاء الدور. اختر الآن صلاحياته.
+rolePermNote|Each change is saved at once and applies to everyone with this role.|Chaque changement est enregistré aussitôt et s’applique à toutes les personnes ayant ce rôle.|يُحفظ كل تغيير فورا ويُطبق على كل من لديه هذا الدور.
+yourRole|Your role|Votre rôle|دور خاص بمدرستك
+renameRole|Rename role|Renommer le rôle|إعادة تسمية الدور
+deleteRole|Delete role|Supprimer le rôle|حذف الدور
+confirmDeleteRole|Delete the role “{a}”? This can’t be undone.|Supprimer le rôle « {a} » ? Cette action est irréversible.|حذف الدور «{a}»؟ لا يمكن التراجع عن ذلك.
+roleDeleted|Role deleted.|Rôle supprimé.|تم حذف الدور.
 parents|Parents|Parents|الأولياء
 pupils|Students|Élèves|التلاميذ
 teachers|Teachers|Enseignants|الأساتذة
