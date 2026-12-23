@@ -15,7 +15,9 @@ const OFF='This feature is switched off for your school.|Cette fonctionnalité e
 
 // Exact decimal text -> smallest currency unit. Never goes through floating point.
 function parseMoney(value,digits,{negative=false}={}){
- const text=String(value??'').trim().replace(',','.');
+ let text=String(value??'').trim().replace(/[\u00a0\u202f]/g,' ');
+ if(/^-?\d{1,3}( \d{3})+([.,]\d+)?$/.test(text))text=text.replaceAll(' ','');
+ text=text.replace(',','.');
  const m=/^(-?)(\d{1,11})(?:\.(\d+))?$/.exec(text);
  if(!m||(m[1]&&!negative)||(m[3]||'').length>digits)fail(400,'Enter a valid amount.|Saisissez un montant valide.|أدخل مبلغا صحيحا.');
  return (m[1]?-1:1)*(Number(m[2])*10**digits+Number((m[3]||'').padEnd(digits,'0')||0));
@@ -26,7 +28,13 @@ function createEngine(store){
  const all=(sql,...a)=>db.prepare(sql).all(...a),one=(sql,...a)=>db.prepare(sql).get(...a),run=(sql,...a)=>db.prepare(sql).run(...a);
  const now=()=>new Date().toISOString();
  let depth=0;
- function transaction(fn){if(depth)return fn();db.exec('BEGIN IMMEDIATE');depth++;try{const v=fn();db.exec('COMMIT');return v;}catch(e){db.exec('ROLLBACK');throw e;}finally{depth--;}}
+ // Inner calls use savepoints, so a refused or trial step is undone even inside a larger one.
+ function transaction(fn){
+  const name='step'+depth,inner=depth>0;db.exec(inner?'SAVEPOINT '+name:'BEGIN IMMEDIATE');depth++;
+  try{const v=fn();db.exec(inner?'RELEASE '+name:'COMMIT');return v;}
+  catch(e){db.exec(inner?'ROLLBACK TO '+name+';RELEASE '+name:'ROLLBACK');throw e;}
+  finally{depth--;}
+ }
  const audit=(a,action,target)=>run('INSERT INTO audit(school_id,actor_id,action,target,created_at) VALUES(?,?,?,?,?)',a.school_id||null,a.user_id,action,target,now());
 
  // ---------- settings ----------
@@ -322,7 +330,7 @@ function createEngine(store){
  function importRows(a,entity,input){
   need(a,'exchange',2);const def=definitionOr404(a.school_id,entity);need(a,def.feature,2);
   if(!Array.isArray(input.rows)||!input.rows.length||input.rows.length>2000)fail(400,'Import 1 to 2000 rows at a time.|Importez de 1 à 2000 lignes à la fois.|استورد من 1 إلى 2000 سطر في كل مرة.');
-  const names=new Map(),find=(target,value)=>{if(!names.has(target)){const m=new Map();for(const r of rows(a.school_id,target))for(const k of [r.id,r.code,r.name,r.title,r.plate].filter(Boolean)){const key=String(k).toLocaleLowerCase();m.set(key,m.has(key)&&m.get(key)!==r.id?null:r.id);}names.set(target,m);}return names.get(target).get(String(value).trim().toLocaleLowerCase());};
+  const names=new Map(),find=(target,value)=>{if(!names.has(target)){const m=new Map();for(const r of rows(a.school_id,target))for(const k of [r.id,r.code,r.name,r.title,r.plate,label(a.school_id,target,r)].filter(Boolean)){const key=String(k).toLocaleLowerCase();m.set(key,m.has(key)&&m.get(key)!==r.id?null:r.id);}names.set(target,m);}return names.get(target).get(String(value).trim().toLocaleLowerCase());};
   const errors=[];let saved=0;
   class DryRun extends Error{}
   try{transaction(()=>{
@@ -396,7 +404,7 @@ function createEngine(store){
  // Repeated offline deliveries return the first answer instead of saving twice.
  function once(a,requestId,fn){
   if(requestId===undefined)return fn();if(typeof requestId!=='string'||!/^[a-zA-Z0-9-]{8,64}$/.test(requestId))fail(400,'Check the form.|Vérifiez le formulaire.|تحقق من الاستمارة.');
-  return transaction(()=>{const old=one('SELECT result FROM suite_requests WHERE school_id=? AND user_id=? AND request_id=?',a.school_id,a.user_id,requestId);if(old)return JSON.parse(old.result);const result=fn();run('INSERT INTO suite_requests VALUES(?,?,?,?,?)',a.school_id,requestId,a.user_id,JSON.stringify(result),now());return result;});
+  return transaction(()=>{const school=a.school_id||'',old=one('SELECT result FROM suite_requests WHERE school_id=? AND user_id=? AND request_id=?',school,a.user_id,requestId);if(old)return JSON.parse(old.result);const result=fn();run('INSERT INTO suite_requests VALUES(?,?,?,?,?)',school,requestId,a.user_id,JSON.stringify(result),now());return result;});
  }
  return {db,store,all,one,run,now,today,transaction,audit,settings,saveSettings,nextNumber,schoolFeatures,switches,access,need,setRule,definition,get,rows,label,scope,scoped,visible,save,archive,list,detail,lookup,addFile,file,importRows,exportCsv,csv,customise,roles,saveRole,people,setStaff,once,write};
 }
